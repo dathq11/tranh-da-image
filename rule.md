@@ -38,6 +38,7 @@
   - Ngoại lệ duy nhất: màu swatch lấy từ dữ liệu (`colors.hex`, `palette_hex`) → truyền qua `style={{ backgroundColor }}`.
 - Không dùng `transition-all`; chỉ transition `opacity`, `transform`, `colors`.
 - Không gradient, glow, shadow trang trí trên card. Shadow chỉ cho popover/dialog/SelectionBar.
+- **Luôn dùng component shadcn** trong `src/components/ui` (Button, Table, Alert, Select, …) thay vì thẻ HTML tự style (`<button>`, `<table>`, `<input>`…). Chỉ tự viết khi shadcn không có (vd swatch màu, thumbnail); thiếu thì `pnpm dlx shadcn add <tên>` trước.
 - Dùng `cn()` để gộp class. Biến thể component dùng `cva`.
 - Mọi phần tử tương tác có trạng thái `hover`, `focus-visible`, `disabled`, và `aria-*` phù hợp.
 - Hỗ trợ dark mode bằng token; không viết màu riêng cho dark trong component.

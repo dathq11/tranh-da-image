@@ -10,6 +10,7 @@ import { ImageGrid } from "@/components/gallery/image-grid"
 import { ImageTable } from "@/components/gallery/image-table"
 import { useGalleryImages } from "@/components/gallery/use-gallery-images"
 import { useViewPrefs } from "@/components/gallery/use-view-prefs"
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { sortParser } from "@/lib/filters/schema"
@@ -50,21 +51,19 @@ export function Gallery({ total, lookups }: GalleryProps) {
       />
 
       {query.isError && (
-        <div
-          role="alert"
-          className="flex flex-col gap-3 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm sm:flex-row sm:items-center"
-        >
-          <WifiOffIcon aria-hidden className="size-4 shrink-0 text-warning" />
-          <p className="flex-1">
-            {images.length > 0
-              ? "Không tải thêm được ảnh. Kiểm tra kết nối mạng rồi thử lại."
-              : "Không tải được danh sách ảnh. Kiểm tra kết nối mạng rồi thử lại."}
-          </p>
-          <Button variant="outline" size="lg" onClick={() => void (images.length > 0 ? fetchNextPage() : refetch())}>
-            <RotateCwIcon aria-hidden />
-            Thử lại
-          </Button>
-        </div>
+        <Alert>
+          <WifiOffIcon aria-hidden />
+          <AlertTitle>Mất kết nối</AlertTitle>
+          <AlertDescription>
+            {images.length > 0 ? "Không tải thêm được ảnh." : "Không tải được danh sách ảnh."} Kiểm tra mạng rồi thử lại.
+          </AlertDescription>
+          <AlertAction>
+            <Button variant="outline" size="sm" onClick={() => void (images.length > 0 ? fetchNextPage() : refetch())}>
+              <RotateCwIcon aria-hidden />
+              Thử lại
+            </Button>
+          </AlertAction>
+        </Alert>
       )}
 
       {query.isPending ? (

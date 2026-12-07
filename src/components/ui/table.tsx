@@ -3,11 +3,25 @@
 import * as React from "react"
 import { cn } from "cn"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+function Table({
+  className,
+  containerClassName,
+  containerRef,
+  containerProps,
+  ...props
+}: React.ComponentProps<"table"> & {
+  /** Extra classes for the scroll container, e.g. a fixed height for sticky headers. */
+  containerClassName?: string
+  /** Ref to the scroll container (used as the virtualiser's scroll element). */
+  containerRef?: React.Ref<HTMLDivElement>
+  containerProps?: Omit<React.ComponentProps<"div">, "ref" | "className" | "children">
+}) {
   return (
     <div
+      ref={containerRef}
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      className={cn("relative w-full overflow-x-auto", containerClassName)}
+      {...containerProps}
     >
       <table
         data-slot="table"

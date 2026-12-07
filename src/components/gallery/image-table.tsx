@@ -16,6 +16,17 @@ import {
   buildColumns,
   sortDirectionFor,
 } from "@/components/gallery/image-table-columns"
+import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { TABLE_COLUMN_IDS, type TableColumnId, type ViewPrefs } from "@/components/gallery/use-view-prefs"
 import type { SortValue } from "@/lib/filters/schema"
 import { cn } from "@/lib/utils"
@@ -101,107 +112,101 @@ export function ImageTable({
   const visibleColumnCount = table.getVisibleLeafColumns().length
 
   return (
-    <div
-      ref={scrollRef}
-      className="h-gallery-table overflow-auto rounded-md border bg-surface"
-      tabIndex={0}
-      aria-label="Bảng ảnh, cuộn để xem thêm"
+    <Table
+      containerRef={scrollRef}
+      containerClassName="h-gallery-table overflow-auto rounded-md border bg-surface"
+      containerProps={{ tabIndex: 0, "aria-label": "Bảng ảnh, cuộn để xem thêm" }}
+      data-density={density}
+      aria-rowcount={rows.length}
+      className="group/table min-w-max border-separate border-spacing-0"
     >
-      <table
-        data-density={density}
-        aria-rowcount={rows.length}
-        className="group/table w-full min-w-max border-separate border-spacing-0 text-sm"
-      >
-        <thead className="sticky top-0 z-20 bg-surface">
-          {table.getHeaderGroups().map((group) => (
-            <tr key={group.id}>
-              {group.headers.map((header) => {
-                const id = header.column.id
-                const columnId = isColumnId(id) ? id : null
-                const nextSort = columnId ? SORTABLE_COLUMNS[columnId] : undefined
-                const direction = columnId ? sortDirectionFor(columnId, sort) : null
+      <TableHeader className="sticky top-0 z-20 bg-surface">
+        {table.getHeaderGroups().map((group) => (
+          <TableRow key={group.id} className="hover:bg-transparent">
+            {group.headers.map((header) => {
+              const id = header.column.id
+              const columnId = isColumnId(id) ? id : null
+              const nextSort = columnId ? SORTABLE_COLUMNS[columnId] : undefined
+              const direction = columnId ? sortDirectionFor(columnId, sort) : null
+              return (
+                <TableHead
+                  key={header.id}
+                  scope="col"
+                  aria-sort={direction === "asc" ? "ascending" : direction === "desc" ? "descending" : undefined}
+                  className={cn(
+                    "border-b bg-surface px-3 text-xs text-muted-foreground",
+                    columnId && STICKY_CLASS[columnId]
+                  )}
+                >
+                  {nextSort && columnId ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onSortChange(nextSort(sort))}
+                      className={cn("-mx-2 text-xs text-muted-foreground", direction && "text-foreground")}
+                    >
+                      {COLUMN_LABELS[columnId]}
+                      {direction === "asc" ? (
+                        <ArrowUpIcon aria-hidden />
+                      ) : direction === "desc" ? (
+                        <ArrowDownIcon aria-hidden />
+                      ) : (
+                        <ArrowUpDownIcon aria-hidden className="opacity-50" />
+                      )}
+                    </Button>
+                  ) : (
+                    flexRender(header.column.columnDef.header, header.getContext())
+                  )}
+                </TableHead>
+              )
+            })}
+          </TableRow>
+        ))}
+      </TableHeader>
+      <TableBody>
+        {paddingTop > 0 && (
+          <TableRow aria-hidden className="border-0 hover:bg-transparent">
+            <TableCell colSpan={visibleColumnCount} className="p-0" style={{ height: paddingTop }} />
+          </TableRow>
+        )}
+        {virtualRows.map((virtualRow) => {
+          const row = rows[virtualRow.index]
+          if (!row) return null
+          return (
+            <TableRow
+              key={row.id}
+              aria-rowindex={virtualRow.index + 1}
+              className="group/row border-0 hover:bg-transparent"
+              style={{ height: rowHeight }}
+            >
+              {row.getVisibleCells().map((cell) => {
+                const id = cell.column.id
                 return (
-                  <th
-                    key={header.id}
-                    scope="col"
-                    aria-sort={direction === "asc" ? "ascending" : direction === "desc" ? "descending" : undefined}
+                  <TableCell
+                    key={cell.id}
                     className={cn(
-                      "h-10 border-b bg-surface px-3 text-left text-xs font-medium whitespace-nowrap text-muted-foreground",
-                      columnId && STICKY_CLASS[columnId]
+                      "border-b bg-surface px-3 transition-colors group-hover/row:bg-surface-muted",
+                      isColumnId(id) && STICKY_CLASS[id]
                     )}
                   >
-                    {nextSort && columnId ? (
-                      <button
-                        type="button"
-                        onClick={() => onSortChange(nextSort(sort))}
-                        className={cn(
-                          "-mx-1.5 inline-flex h-8 items-center gap-1 rounded-sm px-1.5 transition-colors hover:bg-muted hover:text-foreground",
-                          direction && "text-foreground"
-                        )}
-                      >
-                        {COLUMN_LABELS[columnId]}
-                        {direction === "asc" ? (
-                          <ArrowUpIcon aria-hidden className="size-3.5" />
-                        ) : direction === "desc" ? (
-                          <ArrowDownIcon aria-hidden className="size-3.5" />
-                        ) : (
-                          <ArrowUpDownIcon aria-hidden className="size-3.5 opacity-50" />
-                        )}
-                      </button>
-                    ) : (
-                      flexRender(header.column.columnDef.header, header.getContext())
-                    )}
-                  </th>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
                 )
               })}
-            </tr>
-          ))}
-        </thead>
-        <tbody>
-          {paddingTop > 0 && (
-            <tr aria-hidden>
-              <td colSpan={visibleColumnCount} style={{ height: paddingTop }} />
-            </tr>
-          )}
-          {virtualRows.map((virtualRow) => {
-            const row = rows[virtualRow.index]
-            if (!row) return null
-            return (
-              <tr
-                key={row.id}
-                aria-rowindex={virtualRow.index + 1}
-                className="group/row"
-                style={{ height: rowHeight }}
-              >
-                {row.getVisibleCells().map((cell) => {
-                  const id = cell.column.id
-                  return (
-                    <td
-                      key={cell.id}
-                      className={cn(
-                        "border-b bg-surface px-3 align-middle whitespace-nowrap transition-colors group-hover/row:bg-surface-muted",
-                        isColumnId(id) && STICKY_CLASS[id]
-                      )}
-                    >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
-                  )
-                })}
-              </tr>
-            )
-          })}
-          {paddingBottom > 0 && (
-            <tr aria-hidden>
-              <td colSpan={visibleColumnCount} style={{ height: paddingBottom }} />
-            </tr>
-          )}
-        </tbody>
-      </table>
+            </TableRow>
+          )
+        })}
+        {paddingBottom > 0 && (
+          <TableRow aria-hidden className="border-0 hover:bg-transparent">
+            <TableCell colSpan={visibleColumnCount} className="p-0" style={{ height: paddingBottom }} />
+          </TableRow>
+        )}
+      </TableBody>
       {isFetchingNextPage && (
-        <p role="status" className="sticky left-0 p-3 text-center text-xs text-muted-foreground">
-          Đang tải thêm…
-        </p>
+        <TableCaption className="sticky left-0 py-3 text-xs">
+          <Spinner className="mr-2 inline" /> Đang tải thêm…
+        </TableCaption>
       )}
-    </div>
+    </Table>
   )
 }
