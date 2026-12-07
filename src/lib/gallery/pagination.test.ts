@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest"
 import { SORT_VALUES } from "@/lib/filters/schema"
 import {
   cursorFilter,
+  cursorFilterBefore,
   cursorFromRow,
   orderFor,
   quoteFilterValue,
+  reverseOrder,
 } from "@/lib/gallery/pagination"
 
 const ID = "7f9c1e1a-0000-4000-8000-000000000001"
@@ -73,5 +75,27 @@ describe("cursorFilter", () => {
   it("keeps a hostile code inside its quotes", () => {
     const filter = cursorFilter(cursorFromRow("code", { ...row, code: 'X",id.gt."' }))
     expect(filter.startsWith('code.gt."X\\",id.gt.\\""')).toBe(true)
+  })
+})
+
+describe("cursorFilterBefore / reverseOrder", () => {
+  it("mirrors cursorFilter for each sort", () => {
+    expect(cursorFilterBefore({ sort: "newest", postedAt: "2026-12-07", id: "b" })).toBe(
+      'posted_at.gt."2026-12-07",and(posted_at.eq."2026-12-07",id.gt."b")'
+    )
+    expect(cursorFilterBefore({ sort: "code", code: "TD-2", id: "b" })).toBe('code.lt."TD-2",and(code.eq."TD-2",id.lt."b")')
+    expect(cursorFilterBefore({ sort: "size", area: null, id: "b" })).toBe(
+      'size_area.not.is.null,and(size_area.is.null,id.lt."b")'
+    )
+    expect(cursorFilterBefore({ sort: "size", area: 100, id: "b" })).toBe(
+      'size_area.lt."100",and(size_area.eq."100",id.lt."b")'
+    )
+  })
+
+  it("flips direction and nulls placement", () => {
+    expect(reverseOrder(orderFor("size"))).toEqual([
+      { column: "size_area", ascending: false, nullsFirst: true },
+      { column: "id", ascending: false },
+    ])
   })
 })

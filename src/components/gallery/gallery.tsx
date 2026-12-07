@@ -1,6 +1,7 @@
 "use client"
 
 import { RotateCwIcon, WifiOffIcon } from "lucide-react"
+import { useSearchParams } from "next/navigation"
 import { useQueryState } from "nuqs"
 import * as React from "react"
 
@@ -35,6 +36,8 @@ export function Gallery({ total, lookups }: GalleryProps) {
   const [prefs, updatePrefs] = useViewPrefs()
   const filterApi = useGalleryFilters()
   const query = useGalleryImages(sort, filterApi.filterOps)
+  const searchParams = useSearchParams()
+  const detailQuery = searchParams.size > 0 ? `?${searchParams.toString()}` : ""
   const { images, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = query
   const resultCount = query.total ?? (filterApi.groups.length === 0 ? total : null)
 
@@ -111,6 +114,7 @@ export function Gallery({ total, lookups }: GalleryProps) {
               hasNextPage={hasNextPage && !query.isError}
               isFetchingNextPage={isFetchingNextPage}
               onLoadMore={loadMore}
+              detailQuery={detailQuery}
             />
           ) : (
             <ImageTable
@@ -123,6 +127,7 @@ export function Gallery({ total, lookups }: GalleryProps) {
               hasNextPage={hasNextPage && !query.isError}
               isFetchingNextPage={isFetchingNextPage}
               onLoadMore={loadMore}
+              detailQuery={detailQuery}
             />
           )}
         </div>

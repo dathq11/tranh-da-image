@@ -3,7 +3,7 @@
 import { ChevronDownIcon, XIcon } from "lucide-react"
 import * as React from "react"
 
-import { ColorGrid } from "@/components/upload/row-fields"
+import { ColorGrid } from "@/components/gallery/color-grid"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"

@@ -1,4 +1,5 @@
 import {
+  createLoader,
   createParser,
   parseAsArrayOf,
   parseAsBoolean,
@@ -6,7 +7,7 @@ import {
   parseAsNumberLiteral,
   parseAsString,
   parseAsStringLiteral,
-} from "nuqs"
+} from "nuqs/server"
 
 /** Library sort orders (CLAUDE.md Phase 1 · 2). Lives on the URL so links reproduce the view. */
 export const SORT_VALUES = ["newest", "oldest", "code", "size"] as const
@@ -200,3 +201,9 @@ export function clearGroupPatch(group: FilterGroup): Partial<Record<keyof Galler
 export function clearAllPatch(): Partial<Record<keyof GalleryFilters, null>> {
   return Object.fromEntries(FILTER_GROUPS.flatMap((group) => GROUP_KEYS[group]).map((key) => [key, null]))
 }
+
+/**
+ * Server-side reader for the same URL state (image detail page: ←/→ within the filtered
+ * results). `nuqs/server` parsers are shared, so client and server parse identically.
+ */
+export const loadGalleryState = createLoader({ ...filterParsers, sort: sortParser })

@@ -24,6 +24,8 @@ type ImageGridProps = {
   hasNextPage: boolean
   isFetchingNextPage: boolean
   onLoadMore: () => void
+  /** Query string appended to detail links ("" or "?colors=…"). */
+  detailQuery: string
 }
 
 /**
@@ -38,6 +40,7 @@ export function ImageGrid({
   hasNextPage,
   isFetchingNextPage,
   onLoadMore,
+  detailQuery,
 }: ImageGridProps) {
   const [containerRef, width] = useElementWidth<HTMLDivElement>()
   const gap = width < 600 ? GAP_PHONE : GAP
@@ -94,7 +97,14 @@ export function ImageGrid({
               }}
             >
               {rowImages.map((image) => (
-                <ImageCard key={image.id} image={image} lookups={lookups} sizes={sizes} fit={fit} />
+                <ImageCard
+                  key={image.id}
+                  image={image}
+                  lookups={lookups}
+                  sizes={sizes}
+                  fit={fit}
+                  href={`/images/${encodeURIComponent(image.code)}${detailQuery}`}
+                />
               ))}
             </li>
           )

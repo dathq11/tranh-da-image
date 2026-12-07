@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import * as React from "react"
 
 import { ColorSwatches } from "@/components/gallery/color-swatch"
@@ -12,10 +13,12 @@ type ImageCardProps = {
   lookups: GalleryLookups
   sizes: string
   fit: "contain" | "cover"
+  /** Detail page link, carrying the library's query string (design.md §7 ←/→). */
+  href: string
 }
 
 /** design.md §4.1 ImageCard: thumbnail · code + up to 3 swatches · size and orientation. */
-export const ImageCard = React.memo(function ImageCard({ image, lookups, sizes, fit }: ImageCardProps) {
+export const ImageCard = React.memo(function ImageCard({ image, lookups, sizes, fit, href }: ImageCardProps) {
   const size = formatSize(image.size_w_cm, image.size_h_cm)
   const orientation = formatOrientation(image.orientation)
   const colorNames = image.colors.flatMap((slug) => {
@@ -24,7 +27,10 @@ export const ImageCard = React.memo(function ImageCard({ image, lookups, sizes, 
   })
 
   return (
-    <article className="flex min-w-0 flex-col gap-2 rounded-md border bg-surface p-1.5 sm:p-2">
+    <Link
+      href={href}
+      className="flex min-w-0 flex-col gap-2 rounded-md border bg-surface p-1.5 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-2"
+    >
       <ImageThumb
         src={image.thumbUrl}
         alt={imageAlt(image.code, colorNames, size)}
@@ -41,6 +47,6 @@ export const ImageCard = React.memo(function ImageCard({ image, lookups, sizes, 
           {[size ?? "Chưa có kích thước", orientation].filter(Boolean).join(" · ")}
         </p>
       </div>
-    </article>
+    </Link>
   )
 })

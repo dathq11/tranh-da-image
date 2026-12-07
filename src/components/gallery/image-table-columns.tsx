@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import type { ColumnDef } from "@tanstack/react-table"
 
 import { ColorSwatches } from "@/components/gallery/color-swatch"
@@ -39,7 +40,7 @@ export function sortDirectionFor(column: TableColumnId, sort: SortValue): "asc" 
   return null
 }
 
-export function buildColumns(lookups: GalleryLookups): ColumnDef<GalleryImage>[] {
+export function buildColumns(lookups: GalleryLookups, detailQuery: string): ColumnDef<GalleryImage>[] {
   return [
     {
       id: "thumb",
@@ -64,7 +65,14 @@ export function buildColumns(lookups: GalleryLookups): ColumnDef<GalleryImage>[]
     {
       id: "code",
       header: COLUMN_LABELS.code,
-      cell: ({ row }) => <span className="font-semibold tabular">{row.original.code}</span>,
+      cell: ({ row }) => (
+        <Link
+          href={`/images/${encodeURIComponent(row.original.code)}${detailQuery}`}
+          className="font-semibold tabular underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {row.original.code}
+        </Link>
+      ),
     },
     {
       id: "colors",

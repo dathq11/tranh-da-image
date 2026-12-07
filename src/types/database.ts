@@ -223,6 +223,12 @@ export type Database = {
       }
       image_tags: { Args: never; Returns: { count: number; tag: string }[] }
       next_image_code: { Args: { prefix?: string }; Returns: string }
+      soft_delete_image: { Args: { p_id: string }; Returns: boolean }
+      similar_images: {
+        Args: { p_id: string; p_limit?: number }
+        Returns: Database["public"]["Tables"]["images"]["Row"][]
+        SetofOptions: { from: "*"; to: "images"; isOneToOne: false; isSetofReturn: true }
+      }
     }
     Enums: {
       [_ in never]: never

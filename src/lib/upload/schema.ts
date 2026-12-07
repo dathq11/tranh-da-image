@@ -44,25 +44,33 @@ export function isStagingPathFor(path: string, imageId: string): boolean {
   return Boolean(match && match[3] === imageId)
 }
 
-const side = z.number().min(MIN_SIDE_CM).max(MAX_SIDE_CM)
+/** Field schemas shared by upload (finalize) and the image detail edit form. */
+export const sideSchema = z.number().min(MIN_SIDE_CM).max(MAX_SIDE_CM)
+export const codeSchema = z
+  .string()
+  .transform(normalizeCode)
+  .refine(isValidCode, "Mã chỉ gồm chữ in hoa, số và dấu gạch (2–32 ký tự)")
+export const colorsSchema = z.array(z.string().regex(SLUG)).max(13)
+export const stoneTypeSchema = z.string().regex(SLUG).nullable()
+export const tagsSchema = z
+  .array(z.string().trim().min(1).max(40))
+  .max(MAX_TAGS)
+  .transform((tags) => [...new Set(tags)])
+export const isoDaySchema = z.string().regex(ISO_DAY)
+export const uuidSchema = z.string().regex(UUID)
+const side = sideSchema
 
 export const imageFieldsSchema = z
   .object({
-    code: z
-      .string()
-      .transform(normalizeCode)
-      .refine(isValidCode, "Mã chỉ gồm chữ in hoa, số và dấu gạch (2–32 ký tự)"),
-    colors: z.array(z.string().regex(SLUG)).max(13),
+    code: codeSchema,
+    colors: colorsSchema,
     paletteHex: z.array(z.string().regex(/^#[0-9a-f]{6}$/i)).max(5),
     sizeW: side.nullable(),
     sizeH: side.nullable(),
     sizeRaw: z.string().max(120).nullable(),
-    stoneType: z.string().regex(SLUG).nullable(),
-    tags: z
-      .array(z.string().trim().min(1).max(40))
-      .max(MAX_TAGS)
-      .transform((tags) => [...new Set(tags)]),
-    postedAt: z.string().regex(ISO_DAY),
+    stoneType: stoneTypeSchema,
+    tags: tagsSchema,
+    postedAt: isoDaySchema,
     ocrStatus: z.enum(OCR_STATUSES),
     ocrText: z.string().max(4000).nullable(),
     ocrConfidence: z.number().min(0).max(100).nullable(),

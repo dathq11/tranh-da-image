@@ -80,7 +80,7 @@ export async function fetchImagePage(
   }
 }
 
-async function signThumbnails(
+export async function signThumbnails(
   supabase: SupabaseClient<Database>,
   paths: string[]
 ): Promise<Map<string, string>> {

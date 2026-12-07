@@ -46,6 +46,8 @@ type ImageTableProps = {
   hasNextPage: boolean
   isFetchingNextPage: boolean
   onLoadMore: () => void
+  /** Query string appended to detail links ("" or "?colors=…"). */
+  detailQuery: string
 }
 
 /** Sticky-left columns (Ảnh, Mã) so rows stay identifiable when scrolling sideways. */
@@ -68,8 +70,9 @@ export function ImageTable({
   hasNextPage,
   isFetchingNextPage,
   onLoadMore,
+  detailQuery,
 }: ImageTableProps) {
-  const columns = React.useMemo(() => buildColumns(lookups), [lookups])
+  const columns = React.useMemo(() => buildColumns(lookups, detailQuery), [lookups, detailQuery])
   const columnVisibility = React.useMemo<VisibilityState>(
     () => Object.fromEntries(hiddenColumns.map((id) => [id, false])),
     [hiddenColumns]

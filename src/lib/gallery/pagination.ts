@@ -95,3 +95,40 @@ export function cursorFilter(cursor: Cursor): string {
     }
   }
 }
+
+/**
+ * PostgREST `or` filter selecting rows strictly *before* the cursor in the sort order
+ * (the previous image on the detail page). Mirror of `cursorFilter`.
+ */
+export function cursorFilterBefore(cursor: Cursor): string {
+  const id = quoteFilterValue(cursor.id)
+  switch (cursor.sort) {
+    case "newest": {
+      const d = quoteFilterValue(cursor.postedAt)
+      return `posted_at.gt.${d},and(posted_at.eq.${d},id.gt.${id})`
+    }
+    case "oldest": {
+      const d = quoteFilterValue(cursor.postedAt)
+      return `posted_at.lt.${d},and(posted_at.eq.${d},id.lt.${id})`
+    }
+    case "code": {
+      const c = quoteFilterValue(cursor.code)
+      return `code.lt.${c},and(code.eq.${c},id.lt.${id})`
+    }
+    case "size": {
+      // NULLS LAST: every sized row comes before the null tail.
+      if (cursor.area === null) return `size_area.not.is.null,and(size_area.is.null,id.lt.${id})`
+      const a = quoteFilterValue(cursor.area)
+      return `size_area.lt.${a},and(size_area.eq.${a},id.lt.${id})`
+    }
+  }
+}
+
+/** The same ORDER BY walked backwards (NULLS LAST becomes NULLS FIRST). */
+export function reverseOrder(order: OrderSpec[]): OrderSpec[] {
+  return order.map((spec) => ({
+    ...spec,
+    ascending: !spec.ascending,
+    ...(spec.nullsFirst === undefined ? {} : { nullsFirst: !spec.nullsFirst }),
+  }))
+}
