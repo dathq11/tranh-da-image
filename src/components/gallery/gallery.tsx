@@ -4,6 +4,11 @@ import { RotateCwIcon, WifiOffIcon } from "lucide-react"
 import { useQueryState } from "nuqs"
 import * as React from "react"
 
+import { ActiveFilterChips } from "@/components/filters/active-filter-chips"
+import { FilterPanel } from "@/components/filters/filter-panel"
+import { FilterSheet } from "@/components/filters/filter-sheet"
+import { NoResults } from "@/components/filters/no-results"
+import { useGalleryFilters } from "@/components/filters/use-gallery-filters"
 import { GallerySkeleton } from "@/components/gallery/gallery-skeleton"
 import { GalleryToolbar } from "@/components/gallery/gallery-toolbar"
 import { ImageGrid } from "@/components/gallery/image-grid"
@@ -13,20 +18,33 @@ import { useViewPrefs } from "@/components/gallery/use-view-prefs"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import type { FilterLabelLookups } from "@/lib/filters/describe"
 import { sortParser } from "@/lib/filters/schema"
+import { cn } from "@/lib/utils"
 import type { GalleryLookups } from "@/types/gallery"
 
 type GalleryProps = {
+  /** All images in the library (unfiltered), shown until the first filtered count arrives. */
   total: number
   lookups: GalleryLookups
 }
 
-/** Library: toolbar + Grid/Table with infinite, virtualised loading. */
+/** Library: FilterPanel + toolbar + Grid/Table with infinite, virtualised loading. */
 export function Gallery({ total, lookups }: GalleryProps) {
   const [sort, setSort] = useQueryState("sort", sortParser)
   const [prefs, updatePrefs] = useViewPrefs()
-  const query = useGalleryImages(sort)
+  const filterApi = useGalleryFilters()
+  const query = useGalleryImages(sort, filterApi.filterOps)
   const { images, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = query
+  const resultCount = query.total ?? (filterApi.groups.length === 0 ? total : null)
+
+  const labels = React.useMemo<FilterLabelLookups>(
+    () => ({
+      colorNames: Object.fromEntries(Object.values(lookups.colors).map((c) => [c.slug, c.name_vi])),
+      stoneTypeNames: lookups.stoneTypes,
+    }),
+    [lookups]
+  )
 
   const loadMore = React.useCallback(() => {
     void fetchNextPage()
@@ -40,66 +58,84 @@ export function Gallery({ total, lookups }: GalleryProps) {
     [setSort]
   )
 
+  const isEmpty = !query.isPending && !query.isError && images.length === 0
+
   return (
-    <section aria-label="Kết quả" className="flex flex-col gap-4">
-      <GalleryToolbar
-        total={total}
-        sort={sort}
-        onSortChange={showSort}
-        prefs={prefs}
-        onPrefsChange={updatePrefs}
-      />
+    <div className="flex gap-6">
+      <aside
+        aria-label="Bộ lọc"
+        className="sticky top-[calc(var(--spacing-topbar)+1rem)] hidden max-h-[calc(100dvh-var(--spacing-topbar)-2rem)] w-filter-panel shrink-0 self-start overflow-y-auto overscroll-contain rounded-lg border bg-surface px-4 py-3 lg:block"
+      >
+        <FilterPanel api={filterApi} lookups={lookups} />
+      </aside>
 
-      {query.isError && (
-        <Alert>
-          <WifiOffIcon aria-hidden />
-          <AlertTitle>Mất kết nối</AlertTitle>
-          <AlertDescription>
-            {images.length > 0 ? "Không tải thêm được ảnh." : "Không tải được danh sách ảnh."} Kiểm tra mạng rồi thử lại.
-          </AlertDescription>
-          <AlertAction>
-            <Button variant="outline" size="sm" onClick={() => void (images.length > 0 ? fetchNextPage() : refetch())}>
-              <RotateCwIcon aria-hidden />
-              Thử lại
-            </Button>
-          </AlertAction>
-        </Alert>
-      )}
-
-      {query.isPending ? (
-        <GallerySkeleton view={prefs.view} />
-      ) : prefs.view === "grid" ? (
-        <ImageGrid
-          images={images}
-          lookups={lookups}
-          thumbSize={prefs.thumbSize}
-          fit={prefs.fill ? "cover" : "contain"}
-          hasNextPage={hasNextPage && !query.isError}
-          isFetchingNextPage={isFetchingNextPage}
-          onLoadMore={loadMore}
-        />
-      ) : (
-        <ImageTable
-          images={images}
-          lookups={lookups}
+      <section aria-label="Kết quả" className="flex min-w-0 flex-1 flex-col gap-3">
+        <GalleryToolbar
+          leading={<FilterSheet api={filterApi} lookups={lookups} total={resultCount} />}
+          total={resultCount ?? 0}
           sort={sort}
           onSortChange={showSort}
-          density={prefs.density}
-          hiddenColumns={prefs.hiddenColumns}
-          hasNextPage={hasNextPage && !query.isError}
-          isFetchingNextPage={isFetchingNextPage}
-          onLoadMore={loadMore}
+          prefs={prefs}
+          onPrefsChange={updatePrefs}
         />
-      )}
+        <ActiveFilterChips api={filterApi} labels={labels} />
 
-      {prefs.view === "grid" && isFetchingNextPage && (
-        <p role="status" className="flex items-center justify-center gap-2 py-4 text-sm text-muted-foreground">
-          <Spinner /> Đang tải thêm ảnh…
-        </p>
-      )}
-      {!query.isPending && !hasNextPage && images.length > 0 && (
-        <p className="py-4 text-center text-xs text-muted-foreground">Đã hiển thị tất cả ảnh</p>
-      )}
-    </section>
+        {query.isError && (
+          <Alert>
+            <WifiOffIcon aria-hidden />
+            <AlertTitle>Mất kết nối</AlertTitle>
+            <AlertDescription>
+              {images.length > 0 ? "Không tải thêm được ảnh." : "Không tải được danh sách ảnh."} Kiểm tra mạng rồi thử lại.
+            </AlertDescription>
+            <AlertAction>
+              <Button variant="outline" size="sm" onClick={() => void (images.length > 0 ? fetchNextPage() : refetch())}>
+                <RotateCwIcon aria-hidden />
+                Thử lại
+              </Button>
+            </AlertAction>
+          </Alert>
+        )}
+
+        {/* Previous results stay (dimmed) while a new filter loads. */}
+        <div aria-busy={query.isPlaceholderData} className={cn("transition-opacity", query.isPlaceholderData && "opacity-60")}>
+          {query.isPending ? (
+            <GallerySkeleton view={prefs.view} />
+          ) : isEmpty ? (
+            <NoResults api={filterApi} labels={labels} />
+          ) : prefs.view === "grid" ? (
+            <ImageGrid
+              images={images}
+              lookups={lookups}
+              thumbSize={prefs.thumbSize}
+              fit={prefs.fill ? "cover" : "contain"}
+              hasNextPage={hasNextPage && !query.isError}
+              isFetchingNextPage={isFetchingNextPage}
+              onLoadMore={loadMore}
+            />
+          ) : (
+            <ImageTable
+              images={images}
+              lookups={lookups}
+              sort={sort}
+              onSortChange={showSort}
+              density={prefs.density}
+              hiddenColumns={prefs.hiddenColumns}
+              hasNextPage={hasNextPage && !query.isError}
+              isFetchingNextPage={isFetchingNextPage}
+              onLoadMore={loadMore}
+            />
+          )}
+        </div>
+
+        {prefs.view === "grid" && isFetchingNextPage && (
+          <p role="status" className="flex items-center justify-center gap-2 py-4 text-sm text-muted-foreground">
+            <Spinner /> Đang tải thêm ảnh…
+          </p>
+        )}
+        {!query.isPending && !hasNextPage && images.length > 0 && (
+          <p className="py-4 text-center text-xs text-muted-foreground">Đã hiển thị tất cả ảnh</p>
+        )}
+      </section>
+    </div>
   )
 }

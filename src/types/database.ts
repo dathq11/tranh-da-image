@@ -57,6 +57,7 @@ export type Database = {
           posted_at: string
           px_height: number | null
           px_width: number | null
+          search_text: string | null
           size_area: number | null
           size_h_cm: number | null
           size_raw: string | null
@@ -216,6 +217,11 @@ export type Database = {
       f_unaccent: { Args: { "": string }; Returns: string }
       is_admin: { Args: never; Returns: boolean }
       is_staff_or_admin: { Args: never; Returns: boolean }
+      image_size_presets: {
+        Args: { p_limit?: number }
+        Returns: { count: number; h: number; w: number }[]
+      }
+      image_tags: { Args: never; Returns: { count: number; tag: string }[] }
       next_image_code: { Args: { prefix?: string }; Returns: string }
     }
     Enums: {

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 
+import { applyFilterOps, type FilterOp } from "@/lib/filters/build-query"
 import type { SortValue } from "@/lib/filters/schema"
 import {
   PAGE_SIZE,
@@ -18,6 +19,8 @@ export const THUMB_URL_TTL_SECONDS = 60 * 60
 export type ImagePage = {
   items: GalleryImage[]
   nextCursor: Cursor | null
+  /** Matching rows; only counted on the first page (null afterwards). */
+  total: number | null
 }
 
 export class GalleryFetchError extends Error {
@@ -33,9 +36,21 @@ export class GalleryFetchError extends Error {
  */
 export async function fetchImagePage(
   supabase: SupabaseClient<Database>,
-  { sort, cursor, signal }: { sort: SortValue; cursor: Cursor | null; signal?: AbortSignal }
+  {
+    sort,
+    filterOps,
+    cursor,
+    signal,
+  }: { sort: SortValue; filterOps: FilterOp[]; cursor: Cursor | null; signal?: AbortSignal }
 ): Promise<ImagePage> {
-  let query = supabase.from("images").select(GALLERY_COLUMNS).is("deleted_at", null)
+  const isFirstPage = cursor === null
+  let query = applyFilterOps(
+    supabase
+      .from("images")
+      .select(GALLERY_COLUMNS, isFirstPage ? { count: "exact" } : undefined)
+      .is("deleted_at", null),
+    filterOps
+  )
 
   if (cursor) query = query.or(cursorFilter(cursor))
   for (const order of orderFor(sort)) {
@@ -48,7 +63,7 @@ export async function fetchImagePage(
   query = query.limit(PAGE_SIZE + 1)
   if (signal) query = query.abortSignal(signal)
 
-  const { data, error } = await query
+  const { data, error, count } = await query
   if (error) throw new GalleryFetchError("Failed to load images", error.code)
 
   const hasMore = data.length > PAGE_SIZE
@@ -60,6 +75,7 @@ export async function fetchImagePage(
   return {
     items: rows.map((row) => ({ ...row, thumbUrl: urls.get(row.thumb_path) ?? null })),
     nextCursor: hasMore && last ? cursorFromRow(sort, last) : null,
+    total: isFirstPage ? count : null,
   }
 }
 

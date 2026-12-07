@@ -1,24 +1,31 @@
 "use client"
 
-import { useInfiniteQuery } from "@tanstack/react-query"
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query"
 import * as React from "react"
 
+import type { FilterOp } from "@/lib/filters/build-query"
 import type { SortValue } from "@/lib/filters/schema"
 import { fetchImagePage } from "@/lib/gallery/fetch-images"
 import type { Cursor } from "@/lib/gallery/pagination"
 import { createClient } from "@/lib/supabase/client"
 
-/** Infinite list of library images; TanStack Query aborts stale requests on key change. */
 const FIRST_PAGE: Cursor | null = null
 
-export function useGalleryImages(sort: SortValue) {
+/**
+ * Infinite list of library images for the current sort + filters.
+ * TanStack Query aborts the stale request when the key changes; the previous
+ * results stay on screen until the new ones arrive (no skeleton flash per filter tweak).
+ */
+export function useGalleryImages(sort: SortValue, filterOps: FilterOp[]) {
   const supabase = React.useMemo(() => createClient(), [])
 
   const query = useInfiniteQuery({
-    queryKey: ["gallery-images", { sort }],
-    queryFn: ({ pageParam, signal }) => fetchImagePage(supabase, { sort, cursor: pageParam, signal }),
+    queryKey: ["gallery-images", { sort, filterOps }],
+    queryFn: ({ pageParam, signal }) =>
+      fetchImagePage(supabase, { sort, filterOps, cursor: pageParam, signal }),
     initialPageParam: FIRST_PAGE,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
+    placeholderData: keepPreviousData,
     // Signed thumbnail URLs live 1 hour; refresh well before they expire.
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
@@ -28,6 +35,7 @@ export function useGalleryImages(sort: SortValue) {
     () => query.data?.pages.flatMap((page) => page.items) ?? [],
     [query.data]
   )
+  const total = query.data?.pages[0]?.total ?? null
 
-  return { ...query, images }
+  return { ...query, images, total }
 }

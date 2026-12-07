@@ -1,0 +1,77 @@
+"use client"
+
+import { CheckIcon } from "lucide-react"
+
+import type { SetFilters } from "@/components/filters/use-gallery-filters"
+import { Toggle } from "@/components/ui/toggle"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import type { ColorMode, GalleryFilters } from "@/lib/filters/schema"
+import type { ColorOption } from "@/types/gallery"
+
+type ColorFilterProps = {
+  filters: Pick<GalleryFilters, "colors" | "cm">
+  setFilters: SetFilters
+  colors: ColorOption[]
+}
+
+/** design.md §5.1: 28px swatches with names, multi-select, "any / all" mode. */
+export function ColorFilter({ filters, setFilters, colors }: ColorFilterProps) {
+  const selected = new Set(filters.colors)
+
+  function toggle(slug: string, pressed: boolean) {
+    const next = colors.map((color) => color.slug).filter((s) => (s === slug ? pressed : selected.has(s)))
+    setFilters({ colors: next.length > 0 ? next : null })
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-4 gap-1">
+        {colors.map((color) => {
+          const pressed = selected.has(color.slug)
+          return (
+            <Toggle
+              key={color.slug}
+              pressed={pressed}
+              onPressedChange={(next) => toggle(color.slug, next)}
+              className="group h-auto min-h-16 flex-col gap-1 px-0.5 py-1.5 text-xs font-normal whitespace-normal aria-pressed:bg-transparent"
+            >
+              <span
+                aria-hidden
+                className="relative grid size-7 place-items-center rounded-full border border-border shadow-xs ring-offset-2 ring-offset-background group-aria-pressed:ring-2 group-aria-pressed:ring-primary"
+                style={{ background: color.hex }}
+              >
+                {pressed && (
+                  <span className="grid size-4 place-items-center rounded-full bg-primary text-primary-foreground">
+                    <CheckIcon className="size-3" strokeWidth={3} />
+                  </span>
+                )}
+              </span>
+              {/* Allow a break after "/" so "Đa sắc/Vân mây" fits on two lines. */}
+              <span className="line-clamp-2 text-center leading-tight">{color.name_vi.replace("/", "/\u200b")}</span>
+            </Toggle>
+          )
+        })}
+      </div>
+
+      <ToggleGroup
+        aria-label="Cách khớp màu"
+        variant="outline"
+        size="sm"
+        spacing={0}
+        value={[filters.cm]}
+        onValueChange={(value) => {
+          const next = value[0] as ColorMode | undefined
+          if (next) setFilters({ cm: next === "any" ? null : next })
+        }}
+        className="w-full"
+      >
+        <ToggleGroupItem value="any" className="flex-1">
+          Có bất kỳ màu
+        </ToggleGroupItem>
+        <ToggleGroupItem value="all" className="flex-1">
+          Có tất cả màu
+        </ToggleGroupItem>
+      </ToggleGroup>
+    </div>
+  )
+}
