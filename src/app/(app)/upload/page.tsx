@@ -1,35 +1,32 @@
-import { UploadIcon } from "lucide-react"
 import type { Metadata } from "next"
 
 import { PageContainer, PageHeader } from "@/components/layout/page-header"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
+import { UploadWorkspace } from "@/components/upload/upload-workspace"
+import { requireRole } from "@/lib/auth/session"
+import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = { title: "Tải ảnh lên" }
 
-export default function UploadPage() {
+export default async function UploadPage() {
+  await requireRole("admin", "staff")
+  const supabase = await createClient()
+  const [colorsResult, stoneTypesResult] = await Promise.all([
+    supabase.from("colors").select("slug, name_vi, hex").order("sort"),
+    supabase.from("stone_types").select("slug, name_vi").order("name_vi"),
+  ])
+  if (colorsResult.error) throw new Error(`Failed to load colors: ${colorsResult.error.code}`)
+  if (stoneTypesResult.error) throw new Error(`Failed to load stone types: ${stoneTypesResult.error.code}`)
+
   return (
-    <PageContainer>
+    <PageContainer className="gap-4">
       <PageHeader
         title="Tải ảnh lên"
-        description="JPG, PNG, HEIC, WebP · tối đa 50 ảnh, 25MB/ảnh"
+        description="Hệ thống tự gợi ý kích thước và màu — bạn kiểm tra lại rồi bấm Lưu."
       />
-      <Empty className="min-h-80 border-2 bg-surface">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <UploadIcon aria-hidden />
-          </EmptyMedia>
-          <EmptyTitle>Kéo thả ảnh vào đây hoặc chọn ảnh</EmptyTitle>
-          <EmptyDescription>
-            Khu vực tải lên hàng loạt sẽ được thêm ở bước “Upload hàng loạt” (CLAUDE.md Phase 1 · mục 4).
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <UploadWorkspace
+        colors={colorsResult.data}
+        stoneTypes={stoneTypesResult.data.map((t) => ({ slug: t.slug, name: t.name_vi }))}
+      />
     </PageContainer>
   )
 }

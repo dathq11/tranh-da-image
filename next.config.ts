@@ -13,17 +13,19 @@ function supabaseOrigin(): string | null {
 }
 
 const supabase = supabaseOrigin()
+const TESSERACT_CDN = "https://cdn.jsdelivr.net"
 const supabaseWs = supabase ? supabase.replace(/^http/, "ws") : null
 
 // Basic CSP (rule.md §8). Inline scripts/styles are needed by Next.js hydration
 // and next-themes without a nonce setup; tighten with nonces later if required.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  // OCR (tesseract.js) loads its worker + WASM core from jsDelivr, pinned versions.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${TESSERACT_CDN}${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   ["img-src 'self' data: blob:", supabase].filter(Boolean).join(" "),
   "font-src 'self' data:",
-  ["connect-src 'self'", supabase, supabaseWs].filter(Boolean).join(" "),
+  ["connect-src 'self'", TESSERACT_CDN, supabase, supabaseWs].filter(Boolean).join(" "),
   "worker-src 'self' blob:",
   "frame-ancestors 'none'",
   "base-uri 'self'",

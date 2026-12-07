@@ -201,9 +201,12 @@ create table profiles (
 
 **Parse kích thước** (`lib/ocr/parse-size.ts`) — viết unit test đầy đủ:
 - Nhận dạng: `120x240`, `120 x 240`, `120X240`, `120*240`, `120×240`, `120 x 240 cm`, `1200x2400mm`, `1.2m x 2.4m`, `KT: 60x120`, `60-120` (chỉ khi có tiền tố KT/Size).
+- **Nhãn chữ trên ảnh thật (cao trước, rộng sau):** `Cao 303. Rộng 346`, `Cao 197*Rộng 303`, cả lỗi gõ/OCR `Rông`, `Rong`, `Ca0`; và `Rộng 346 cao 303`. Kết quả luôn là **Rộng × Cao** (vd `Cao 268. Rộng 336` → 336 × 268).
+- Lỗi OCR thường gặp: `×` đọc thành `%`/`+` (`297% (196%`), ký tự `%` cuối đọc thành số (`297% (1962` → ưu tiên 297 × 196), `O/l/I` trong số → `0/1` (giảm độ tin cậy).
 - Chuẩn hoá về cm. Bỏ số nằm ngoài khoảng hợp lý 5–500 cm.
-- Nhiều ứng viên → chọn cặp có confidence cao nhất từ Tesseract, trả về tất cả để user chọn.
-- Tesseract config: `tessedit_char_whitelist = '0123456789xX×*.,-cmCMKTkt: '`, tiền xử lý ảnh: grayscale + tăng tương phản + scale 2x vùng có chữ.
+- Nhiều ứng viên → chọn cặp có confidence cao nhất (confidence **theo từng dòng** của Tesseract × trọng số mẫu), trả về tất cả để user chọn.
+- Tesseract (`lib/ocr/tesseract.ts`): `eng`, LSTM, PSM 11 (sparse text), 3 worker. **Không dùng whitelist** vì cần đọc chữ `Cao/Rộng`. Tiền xử lý (`lib/ocr/preprocess.ts`, chạy trong Web Worker) theo lượt, dừng khi tìm được kích thước: (1) cả ảnh ≤1600px grayscale + giãn tương phản → (2) 40% phía dưới scale 2x → (3) 40% phía dưới, chỉ giữ chữ trắng (đảo màu).
+- Tài nguyên Tesseract (worker, WASM core, `eng` traineddata) tải từ `cdn.jsdelivr.net` đúng phiên bản đã cài — CSP trong `next.config.ts` đã cho phép host này và `'wasm-unsafe-eval'`.
 
 **Phân tích màu** (`lib/color/`):
 - Thu nhỏ ảnh về ~150px, bỏ pixel gần trắng/đen tuyệt đối ở viền (nền/khung), k-means k=5.

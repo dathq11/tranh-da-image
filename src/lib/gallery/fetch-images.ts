@@ -9,10 +9,11 @@ import {
   orderFor,
   type Cursor,
 } from "@/lib/gallery/pagination"
+import { IMAGE_BUCKET } from "@/lib/supabase/storage"
 import type { Database } from "@/types/database"
 import { GALLERY_COLUMNS, type GalleryImage } from "@/types/gallery"
 
-export const IMAGE_BUCKET = "stone-images"
+
 /** rule.md §5: thumbnails are signed for 1 hour. */
 export const THUMB_URL_TTL_SECONDS = 60 * 60
 

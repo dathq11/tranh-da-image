@@ -1,3 +1,4 @@
+import { addDays, todayInVietnam } from "@/lib/date/vietnam"
 import { DATE_PRESETS, type DatePreset, type GalleryFilters, type SizeTarget } from "@/lib/filters/schema"
 
 /**
@@ -9,8 +10,6 @@ export type FilterOp =
   | { kind: "filter"; column: string; operator: string; value: string }
   /** PostgREST logic tree body for `or=(…)`. Several `or` params are ANDed together. */
   | { kind: "or"; expr: string }
-
-export const VIETNAM_TIME_ZONE = "Asia/Ho_Chi_Minh"
 
 const MAX_SEARCH_TOKENS = 5
 const MAX_TOKEN_LENGTH = 50
@@ -120,22 +119,7 @@ export function sizeRangeOps(
 // Dates (posted_at is a calendar date in Asia/Ho_Chi_Minh)
 // ---------------------------------------------------------------------------
 
-/** "yyyy-MM-dd" for `now` as seen in Vietnam, regardless of the device's timezone. */
-export function todayInVietnam(now: Date): string {
-  // en-CA formats as yyyy-MM-dd.
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: VIETNAM_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(now)
-}
-
-export function addDays(day: string, amount: number): string {
-  const date = new Date(`${day}T00:00:00Z`)
-  date.setUTCDate(date.getUTCDate() + amount)
-  return date.toISOString().slice(0, 10)
-}
+export { addDays, todayInVietnam }
 
 export function presetRange(preset: DatePreset, today: string): { from: string; to: string } {
   switch (preset) {
