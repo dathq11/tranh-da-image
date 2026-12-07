@@ -17,7 +17,7 @@
   --border-color: #e4e2dd;
   --text: #1a1a1a;
   --text-muted: #6b6963;
-  --primary-color: #2f5d50;
+  --primary-color: #24548a;
   --primary-fg: #ffffff;
   --accent-auto: #7c5cfa;
   --success: #1f8a4c;
@@ -43,8 +43,8 @@
   --border: var(--border-color);
   --input: var(--border-color);
   --ring: var(--primary-color);
-  --chart-1: #2f5d50;
-  --chart-2: #5fa38f;
+  --chart-1: #24548a;
+  --chart-2: #7fa6cf;
   --chart-3: #7c5cfa;
   --chart-4: #6b6963;
   --chart-5: #b7791f;
@@ -66,8 +66,8 @@
   --border-color: #2e2e2e;
   --text: #ededed;
   --text-muted: #9a9a9a;
-  --primary-color: #5fa38f;
-  --primary-fg: #0e1a16;
+  --primary-color: #7fa6cf;
+  --primary-fg: #0e1621;
   --accent-auto: #a08bff;
   /* design.md leaves dark status colors open; lighter tints keep >= 4.5:1 on --surface. */
   --success: #4cc282;

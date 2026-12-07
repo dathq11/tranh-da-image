@@ -23,14 +23,21 @@ Khai báo bằng CSS variables trong `globals.css` (Tailwind v4 `@theme`). **Kh�
 | `--border` | `#E4E2DD` | `#2E2E2E` | Viền, divider |
 | `--text` | `#1A1A1A` | `#EDEDED` | Chữ chính |
 | `--text-muted` | `#6B6963` | `#9A9A9A` | Chữ phụ, metadata |
-| `--primary` | `#2F5D50` | `#5FA38F` | Nút chính, focus, trạng thái chọn (xanh rêu đá) |
-| `--primary-fg` | `#FFFFFF` | `#0E1A16` | Chữ trên primary |
+| `--primary` | `#24548A` | `#7FA6CF` | Nút chính, focus, trạng thái chọn (xanh chàm đá) |
+| `--primary-fg` | `#FFFFFF` | `#0E1621` | Chữ trên primary |
 | `--accent-auto` | `#7C5CFA` | `#A08BFF` | Badge "Tự động" (OCR/AI gợi ý) |
 | `--success` | `#1F8A4C` | | Lưu thành công |
 | `--warning` | `#B7791F` | | OCR tin cậy thấp, ảnh có thể trùng |
 | `--danger` | `#C0392B` | | Lỗi, xoá |
 
 Màu nhấn **không** dùng đỏ/vàng/nâu đậm để tránh lẫn với màu đá.
+
+**Vì sao chọn xanh chàm `#24548A`** (OKLCH L 0.44 · C 0.10 · H 253):
+- **Độ bão hoà vừa phải** (C ≈ 0.10, bằng một nửa xanh "tech" như `#2563EB`): đủ nhận diện nhưng không "nhuộm" cảm nhận màu đá bên cạnh.
+- **Tông lạnh, bù màu với đá:** phần lớn đá là kem/be/nâu/vàng (tông ấm, hue 60–90°); xanh hue 253° gần như đối xứng nên làm màu đá ấm hiện đúng, không cạnh tranh.
+- **Tương phản:** chữ trắng trên primary 7.75:1 (đạt AAA); primary trên nền `--bg` 7.2:1. Dark mode `#7FA6CF` trên `--surface` 6.7:1.
+- **Không lẫn với dữ liệu:** đậm và bão hoà hơn swatch đá "Xanh dương" `#3E6B96`, khác hẳn swatch "Xanh lá"; trạng thái chọn luôn kèm dấu ✓ nên không phụ thuộc màu.
+- **Cảm giác thương hiệu:** xanh chàm gợi sự tin cậy, cao cấp, hợp showroom vật liệu/nội thất; tránh xanh neon dễ trông như app công nghệ.
 
 ### Typography
 - Font: **Be Vietnam Pro** (hỗ trợ dấu tiếng Việt tốt), fallback `system-ui`.
