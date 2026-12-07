@@ -6,8 +6,8 @@ import * as React from "react"
 import { softDeleteImage, updateImage } from "@/app/(app)/images/[code]/actions"
 import type { FieldErrorFromServer } from "@/components/image-detail/detail-edit-form"
 import type { DetailFacts } from "@/components/image-detail/detail-info"
+import { copyImageWithToast } from "@/components/selection/copy-with-toast"
 import { toast } from "@/components/ui/toast"
-import { ClipboardUnsupportedError, copyImageToClipboard } from "@/lib/image/copy-image"
 import {
   toEditInput,
   toFormFields,
@@ -96,18 +96,8 @@ export function useImageDetailState(image: EditableImage, query: string) {
     })
   }
 
-  async function copy() {
-    try {
-      await copyImageToClipboard(`${downloadUrl}&variant=medium`)
-      toast.add({ type: "success", title: "Đã copy ảnh — dán vào Zalo để gửi khách" })
-    } catch (error) {
-      toast.add({
-        type: "error",
-        title: "Không copy được ảnh",
-        description:
-          error instanceof ClipboardUnsupportedError ? "Trình duyệt này chưa hỗ trợ. Hãy dùng “Tải ảnh gốc”." : "Vui lòng thử lại.",
-      })
-    }
+  function copy() {
+    return copyImageWithToast(image.code)
   }
 
   function remove() {

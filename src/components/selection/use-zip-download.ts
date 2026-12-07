@@ -1,0 +1,62 @@
+"use client"
+
+import * as React from "react"
+
+import { toast } from "@/components/ui/toast"
+import { todayInVietnam } from "@/lib/date/vietnam"
+import type { SelectedImage } from "@/lib/selection/selection"
+import { openZipTarget, writeImagesZip, zipFileName } from "@/lib/zip/download-zip"
+import type { ZipVariant } from "@/lib/zip/signed-files"
+
+export type ZipProgress = { done: number; total: number } | null
+
+const isAbort = (error: unknown) => error instanceof DOMException && error.name === "AbortError"
+
+/** "Tải ZIP" with per-file progress and cancel (rule.md §10: bulk actions show progress). */
+export function useZipDownload() {
+  const [progress, setProgress] = React.useState<ZipProgress>(null)
+  const controller = React.useRef<AbortController | null>(null)
+
+  const start = React.useCallback(async (items: readonly SelectedImage[], variant: ZipVariant) => {
+    if (controller.current || items.length === 0) return
+    // The save dialog must open before anything else is awaited (user gesture).
+    const target = await openZipTarget(zipFileName(items.length, todayInVietnam(new Date())))
+    if (!target) return
+
+    const abort = new AbortController()
+    controller.current = abort
+    setProgress({ done: 0, total: items.length })
+    try {
+      const result = await writeImagesZip(items, target, {
+        variant,
+        signal: abort.signal,
+        onProgress: (done, total) => setProgress({ done, total }),
+      })
+      if (result.skipped.length > 0) {
+        toast.add({
+          type: "warning",
+          title: `Đã tải ${result.saved}/${items.length} ảnh`,
+          description: `Không tải được: ${result.skipped.slice(0, 5).join(", ")}${result.skipped.length > 5 ? "…" : ""}. Ảnh có thể đã bị xoá.`,
+        })
+      } else {
+        toast.add({ type: "success", title: `Đã tải ${result.saved} ảnh (ZIP)` })
+      }
+    } catch (error) {
+      if (abort.signal.aborted || isAbort(error)) {
+        toast.add({ title: "Đã huỷ tải ZIP" })
+      } else {
+        console.error("[zip] download failed", error instanceof Error ? error.name : "unknown")
+        toast.add({ type: "error", title: "Không tải được ZIP", description: "Kiểm tra mạng rồi thử lại." })
+      }
+    } finally {
+      controller.current = null
+      setProgress(null)
+    }
+  }, [])
+
+  const cancel = React.useCallback(() => controller.current?.abort(), [])
+
+  React.useEffect(() => () => controller.current?.abort(), [])
+
+  return { progress, start, cancel }
+}

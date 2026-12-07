@@ -82,6 +82,8 @@
 
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  /* Opaque tint for selected rows (sticky cells must not let content show through). */
+  --color-surface-selected: color-mix(in oklab, var(--primary) 12%, var(--surface));
   --color-accent-auto: var(--accent-auto);
   --color-success: var(--success);
   --color-warning: var(--warning);

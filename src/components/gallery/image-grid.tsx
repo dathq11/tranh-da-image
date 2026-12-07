@@ -4,8 +4,10 @@ import { useWindowVirtualizer } from "@tanstack/react-virtual"
 import * as React from "react"
 
 import { ImageCard } from "@/components/gallery/image-card"
+import type { SelectOptions } from "@/components/selection/use-gallery-selection"
 import { useElementWidth } from "@/hooks/use-element-width"
 import { THUMB_MIN_WIDTH, columnsFor, rowCount, type ThumbSize } from "@/lib/gallery/grid-layout"
+import type { SelectedImage, Selection } from "@/lib/selection/selection"
 import type { GalleryImage, GalleryLookups } from "@/types/gallery"
 
 /** Gap between cells: 8px on phones, 12px from sm (Tailwind gap-2 / sm:gap-3). */
@@ -26,6 +28,8 @@ type ImageGridProps = {
   onLoadMore: () => void
   /** Query string appended to detail links ("" or "?colors=…"). */
   detailQuery: string
+  selection: Selection
+  onSelect: (image: SelectedImage, options: SelectOptions) => void
 }
 
 /**
@@ -41,7 +45,10 @@ export function ImageGrid({
   isFetchingNextPage,
   onLoadMore,
   detailQuery,
+  selection,
+  onSelect,
 }: ImageGridProps) {
+  const selectionMode = selection.size > 0
   const [containerRef, width] = useElementWidth<HTMLDivElement>()
   const gap = width < 600 ? GAP_PHONE : GAP
   const columns = columnsFor(width, thumbSize, gap)
@@ -104,6 +111,9 @@ export function ImageGrid({
                   sizes={sizes}
                   fit={fit}
                   href={`/images/${encodeURIComponent(image.code)}${detailQuery}`}
+                  selected={selection.has(image.id)}
+                  selectionMode={selectionMode}
+                  onSelect={onSelect}
                 />
               ))}
             </li>

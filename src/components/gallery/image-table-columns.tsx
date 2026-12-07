@@ -5,6 +5,7 @@ import type { ColumnDef } from "@tanstack/react-table"
 
 import { ColorSwatches } from "@/components/gallery/color-swatch"
 import { ImageThumb } from "@/components/gallery/image-thumb"
+import { SelectAllHeader, SelectRowCell } from "@/components/gallery/table-selection"
 import type { TableColumnId } from "@/components/gallery/use-view-prefs"
 import type { SortValue } from "@/lib/filters/schema"
 import { formatOrientation, formatPostedAt, formatSize, imageAlt } from "@/lib/gallery/format"
@@ -40,8 +41,16 @@ export function sortDirectionFor(column: TableColumnId, sort: SortValue): "asc" 
   return null
 }
 
+/** Checkbox column; not part of TableColumnId so it can never be hidden. */
+export const SELECT_COLUMN_ID = "select"
+
 export function buildColumns(lookups: GalleryLookups, detailQuery: string): ColumnDef<GalleryImage>[] {
   return [
+    {
+      id: SELECT_COLUMN_ID,
+      header: () => <SelectAllHeader />,
+      cell: ({ row }) => <SelectRowCell image={row.original} />,
+    },
     {
       id: "thumb",
       header: COLUMN_LABELS.thumb,

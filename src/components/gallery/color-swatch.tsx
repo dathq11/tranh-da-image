@@ -30,7 +30,9 @@ export function ColorSwatches({ slugs, colors, max = 3, withTooltip = false, cla
   const label = `Màu: ${known.map((c) => c.name_vi).join(", ")}`
 
   return (
-    <span className={cn("flex shrink-0 items-center -space-x-1", className)}>
+    // `relative` anchors the sr-only label here; otherwise it escapes scroll containers
+    // (e.g. the mobile "Ảnh tương tự" row) and widens the whole page.
+    <span className={cn("relative flex shrink-0 items-center -space-x-1", className)}>
       <span className="sr-only">{label}</span>
       {shown.map((color) =>
         withTooltip ? (

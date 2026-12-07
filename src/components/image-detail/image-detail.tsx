@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronLeftIcon, ChevronRightIcon, CopyIcon, DownloadIcon, PencilIcon, Trash2Icon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, CopyIcon, DownloadIcon, Link2Icon, PencilIcon, Trash2Icon } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import * as React from "react"
@@ -10,6 +10,7 @@ import { DetailInfo } from "@/components/image-detail/detail-info"
 import { ImageViewer } from "@/components/image-detail/image-viewer"
 import { useDetailShortcuts } from "@/components/image-detail/use-detail-shortcuts"
 import { useImageDetailState } from "@/components/image-detail/use-image-detail-state"
+import { ShareDialog } from "@/components/selection/share-dialog"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -45,6 +46,7 @@ export function ImageDetail(props: ImageDetailProps) {
   const { image, colors, stoneTypes, query } = props
   const router = useRouter()
   const [confirmDelete, setConfirmDelete] = React.useState(false)
+  const [shareOpen, setShareOpen] = React.useState(false)
   const state = useImageDetailState(image, query)
   const { code, title, facts, formFields, editing, setEditing, serverError, setServerError, save, copy, remove, href, downloadUrl } = state
   const colorLookup = React.useMemo(() => Object.fromEntries(colors.map((c) => [c.slug, c])), [colors])
@@ -58,7 +60,7 @@ export function ImageDetail(props: ImageDetailProps) {
       onPrev: props.prevCode ? () => router.push(href(props.prevCode!)) : undefined,
       onNext: props.nextCode ? () => router.push(href(props.nextCode!)) : undefined,
     },
-    !editing && !confirmDelete
+    !editing && !confirmDelete && !shareOpen
   )
 
   const colorNames = facts.colors.flatMap((slug) => (colorLookup[slug] ? [colorLookup[slug].name_vi] : []))
@@ -129,6 +131,10 @@ export function ImageDetail(props: ImageDetailProps) {
                   <CopyIcon aria-hidden />
                   Copy ảnh
                 </Button>
+                <Button variant="outline" className="flex-1" onClick={() => setShareOpen(true)}>
+                  <Link2Icon aria-hidden />
+                  Chia sẻ
+                </Button>
                 {props.canDelete && (
                   <Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setConfirmDelete(true)}>
                     <Trash2Icon aria-hidden />
@@ -143,6 +149,8 @@ export function ImageDetail(props: ImageDetailProps) {
           </>
         )}
       </aside>
+
+      <ShareDialog open={shareOpen} onOpenChange={setShareOpen} images={[{ id: image.id, code }]} />
 
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>

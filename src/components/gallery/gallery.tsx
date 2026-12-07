@@ -16,6 +16,8 @@ import { ImageGrid } from "@/components/gallery/image-grid"
 import { ImageTable } from "@/components/gallery/image-table"
 import { useGalleryImages } from "@/components/gallery/use-gallery-images"
 import { useViewPrefs } from "@/components/gallery/use-view-prefs"
+import { SelectionBar } from "@/components/selection/selection-bar"
+import { useGallerySelection } from "@/components/selection/use-gallery-selection"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -40,6 +42,8 @@ export function Gallery({ total, lookups }: GalleryProps) {
   const detailQuery = searchParams.size > 0 ? `?${searchParams.toString()}` : ""
   const { images, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = query
   const resultCount = query.total ?? (filterApi.groups.length === 0 ? total : null)
+  const visibleItems = React.useMemo(() => images.map((image) => ({ id: image.id, code: image.code })), [images])
+  const selection = useGallerySelection(visibleItems)
 
   const labels = React.useMemo<FilterLabelLookups>(
     () => ({
@@ -115,6 +119,8 @@ export function Gallery({ total, lookups }: GalleryProps) {
               isFetchingNextPage={isFetchingNextPage}
               onLoadMore={loadMore}
               detailQuery={detailQuery}
+              selection={selection.selection}
+              onSelect={selection.select}
             />
           ) : (
             <ImageTable
@@ -128,6 +134,7 @@ export function Gallery({ total, lookups }: GalleryProps) {
               isFetchingNextPage={isFetchingNextPage}
               onLoadMore={loadMore}
               detailQuery={detailQuery}
+              selection={selection}
             />
           )}
         </div>
@@ -140,7 +147,10 @@ export function Gallery({ total, lookups }: GalleryProps) {
         {!query.isPending && !hasNextPage && images.length > 0 && (
           <p className="py-4 text-center text-xs text-muted-foreground">Đã hiển thị tất cả ảnh</p>
         )}
+        {/* Room so the floating SelectionBar never covers the last row. */}
+        {selection.selectionMode && <div aria-hidden className="h-20" />}
       </section>
+      <SelectionBar selection={selection.selection} onClear={selection.clear} />
     </div>
   )
 }
