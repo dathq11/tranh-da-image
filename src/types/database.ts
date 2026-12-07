@@ -57,6 +57,7 @@ export type Database = {
           posted_at: string
           px_height: number | null
           px_width: number | null
+          size_area: number | null
           size_h_cm: number | null
           size_raw: string | null
           size_w_cm: number | null

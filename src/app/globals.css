@@ -188,3 +188,12 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Library table scrolls inside its own box so the header and first columns can stick. */
+@utility h-gallery-table {
+  height: calc(100dvh - var(--spacing-topbar) - var(--spacing-bottom-nav) - env(safe-area-inset-bottom) - 10rem);
+  min-height: 20rem;
+  @media (width >= 64rem) {
+    height: calc(100dvh - var(--spacing-topbar) - 9rem);
+  }
+}

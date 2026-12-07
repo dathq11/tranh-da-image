@@ -2,6 +2,7 @@ import { ImagesIcon, PlusIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { Gallery } from "@/components/gallery/gallery"
 import { PageContainer, PageHeader } from "@/components/layout/page-header"
 import { buttonVariants } from "@/components/ui/button"
 import {
@@ -13,28 +14,36 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { createClient } from "@/lib/supabase/server"
+import type { GalleryLookups } from "@/types/gallery"
 
 export const metadata: Metadata = { title: "Thư viện ảnh" }
 
-const countFormatter = new Intl.NumberFormat("vi-VN")
-
 export default async function LibraryPage() {
   const supabase = await createClient()
-  const { count, error } = await supabase
-    .from("images")
-    .select("id", { count: "exact", head: true })
-    .is("deleted_at", null)
+  const [countResult, colorsResult, stoneTypesResult, profilesResult] = await Promise.all([
+    supabase.from("images").select("id", { count: "exact", head: true }).is("deleted_at", null),
+    supabase.from("colors").select("slug, name_vi, hex").order("sort"),
+    supabase.from("stone_types").select("slug, name_vi"),
+    supabase.from("profiles").select("id, full_name"),
+  ])
 
-  if (error) throw new Error(`Failed to count images: ${error.code}`)
+  if (countResult.error) throw new Error(`Failed to count images: ${countResult.error.code}`)
+  if (colorsResult.error) throw new Error(`Failed to load colors: ${colorsResult.error.code}`)
+  if (stoneTypesResult.error) throw new Error(`Failed to load stone types: ${stoneTypesResult.error.code}`)
+  if (profilesResult.error) throw new Error(`Failed to load profiles: ${profilesResult.error.code}`)
 
-  const total = count ?? 0
+  const total = countResult.count ?? 0
+  const lookups: GalleryLookups = {
+    colors: Object.fromEntries(colorsResult.data.map((color) => [color.slug, color])),
+    stoneTypes: Object.fromEntries(stoneTypesResult.data.map((type) => [type.slug, type.name_vi])),
+    profiles: Object.fromEntries(
+      profilesResult.data.flatMap((profile) => (profile.full_name ? [[profile.id, profile.full_name]] : []))
+    ),
+  }
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Thư viện ảnh"
-        description={`${countFormatter.format(total)} ảnh mẫu`}
-      />
+    <PageContainer className="gap-4">
+      <PageHeader title="Thư viện ảnh" />
       {total === 0 ? (
         <Empty className="border bg-surface">
           <EmptyHeader>
@@ -54,9 +63,7 @@ export default async function LibraryPage() {
           </EmptyContent>
         </Empty>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          Lưới ảnh và bộ lọc sẽ được thêm ở bước “Thư viện ảnh” (CLAUDE.md Phase 1 · mục 2).
-        </p>
+        <Gallery total={total} lookups={lookups} />
       )}
     </PageContainer>
   )
