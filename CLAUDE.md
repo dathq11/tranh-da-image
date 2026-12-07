@@ -1,1 +1,245 @@
 @AGENTS.md
+
+# CLAUDE.md — Stone Gallery (Quản lý ảnh mẫu tranh đá)
+
+> Đây là file Claude Code tự đọc khi bắt đầu mỗi phiên. Hãy đọc thêm `design.md` (giao diện) và `rule.md` (quy tắc code) trước khi viết code.
+
+## 1. Bối cảnh
+
+Khách hàng là một công ty bán **tranh đá**. Nhân viên chụp ảnh mẫu đá rồi lưu vào máy tính. Khi khách hỏi mẫu, họ phải lục lại ảnh trong thư mục, mất nhiều thời gian và đôi khi không tìm được.
+
+**Mục tiêu sản phẩm:** một web app nội bộ giúp:
+1. Upload ảnh mẫu đá kèm thông tin **Mã (ID), Màu sắc, Kích thước, Ngày đăng**.
+2. **Tự gợi ý** kích thước và màu sắc: OCR đọc kích thước in sẵn trên ảnh, phân tích màu chủ đạo của ảnh.
+3. **Tìm lại ảnh trong vài giây** nhờ bộ lọc mạnh, xem dạng Table hoặc Grid/List.
+4. **Gửi ảnh cho khách thật nhanh**: chọn nhiều ảnh → tải ZIP / copy ảnh / tạo link chia sẻ (gửi qua Zalo).
+
+**Chỉ số thành công:** tìm đúng ảnh trong **dưới 10 giây**, upload và gắn thông tin 1 ảnh trong **dưới 20 giây** (khi OCR gợi ý đúng).
+
+## 2. Người dùng & quyền
+
+| Vai trò | Quyền |
+|---|---|
+| `admin` | Toàn quyền: quản lý user, danh mục màu/loại đá, xoá vĩnh viễn |
+| `staff` | Upload, sửa thông tin, lọc/tìm, tạo link chia sẻ, xoá mềm ảnh của mình |
+| Khách (không đăng nhập) | Chỉ xem trang chia sẻ `/s/[token]` (chỉ đọc, có hạn dùng) |
+
+## 3. Tech stack (đã chốt — không tự đổi)
+
+- **Framework:** Next.js 16 (App Router) + TypeScript (strict) + React Server Components — route guard dùng `src/proxy.ts` (Next 16 đổi `middleware` → `proxy`)
+- **UI:** Tailwind CSS v4 + shadcn/ui (style `base-vega`, primitive **Base UI** `@base-ui/react`) + lucide-react icons
+- **Responsive:** dùng chung 1 codebase cho desktop và mobile (mobile-first). < lg: bottom nav + Sheet; ≥ lg: sidebar + FilterPanel cố định
+- **Bảng:** TanStack Table v8 · **Virtual list:** TanStack Virtual
+- **State URL (bộ lọc):** `nuqs` (filter đồng bộ lên URL để copy link được)
+- **Data fetching phía client:** TanStack Query
+- **Form:** react-hook-form + zod
+- **Backend:** Supabase (Postgres + Storage + Auth + RLS)
+- **Xử lý ảnh:** `sharp` (server, tạo thumbnail/medium WebP) · `blurhash` (placeholder)
+- **OCR mặc định:** `tesseract.js` (chạy ở client, miễn phí)
+- **OCR nâng cao (tuỳ chọn, feature flag):** Claude vision API (model Haiku) qua Route Handler, trả về JSON kích thước + màu
+- **Phân tích màu:** k-means trên ảnh thu nhỏ (client canvas) → map sang bảng màu chuẩn bằng khoảng cách màu ΔE (CIEDE2000) trong không gian Lab (`culori`)
+- **ZIP:** `client-zip` (stream, không giữ hết vào RAM)
+- **Test:** Vitest (unit) + Playwright (e2e luồng chính)
+- **Package manager:** pnpm
+
+## 4. Cấu trúc thư mục
+
+```
+src/
+  app/
+    (auth)/login/
+    (app)/
+      layout.tsx            # Sidebar + Topbar
+      page.tsx              # Thư viện ảnh (màn chính)
+      upload/page.tsx       # Upload hàng loạt + review
+      images/[code]/page.tsx# Chi tiết ảnh
+      shares/page.tsx       # Quản lý link chia sẻ
+      settings/             # Danh mục màu, loại đá, user (admin)
+    s/[token]/page.tsx      # Trang chia sẻ công khai cho khách
+    api/
+      ocr/route.ts          # OCR nâng cao (AI vision) — sau feature flag
+      download/route.ts     # Ký URL tải ảnh gốc
+  components/
+    ui/                     # shadcn (không sửa trực tiếp nếu không cần)
+    gallery/                # ImageTable, ImageGrid, ImageCard, ViewToggle
+    filters/                # FilterPanel, ColorFilter, SizeFilter, DateFilter, ActiveFilterChips
+    upload/                 # Dropzone, UploadReviewTable, OcrBadge
+    selection/              # SelectionBar (thanh hành động khi chọn nhiều ảnh)
+  lib/
+    supabase/               # client.ts, server.ts, proxy.ts (session refresh)
+    ocr/                    # tesseract.ts, parse-size.ts, ai-vision.ts
+    color/                  # extract-palette.ts, match-color.ts
+    image/                  # process.ts (sharp), blurhash.ts
+    filters/                # schema.ts (zod + nuqs parsers), build-query.ts
+    code/                   # generate-code.ts (sinh mã ảnh)
+  types/
+supabase/
+  migrations/               # SQL migrations (đánh số theo thời gian)
+  seed.sql                  # Bảng màu chuẩn, loại đá mẫu
+tests/
+```
+
+## 5. Mô hình dữ liệu
+
+```sql
+-- Bảng màu chuẩn (admin quản lý)
+create table colors (
+  slug text primary key,          -- 'trang', 'kem', 'xam', 'den', 'nau', 'vang', 'xanh-la', ...
+  name_vi text not null,          -- 'Trắng', 'Kem/Be', ...
+  hex text not null,              -- màu đại diện để hiển thị swatch & so ΔE
+  sort int not null default 0
+);
+
+create table stone_types (        -- loại đá / dòng tranh (tuỳ chọn)
+  slug text primary key,
+  name_vi text not null
+);
+
+create table images (
+  id uuid primary key default gen_random_uuid(),
+  code text unique not null,      -- Mã ảnh hiển thị, vd 'TD-000123' (tự sinh, sửa được)
+  title text,
+  storage_path text not null,     -- ảnh gốc
+  thumb_path text not null,       -- WebP 400px
+  medium_path text not null,      -- WebP 1600px
+  blurhash text,
+  px_width int, px_height int, file_size int, mime text,
+
+  size_w_cm numeric(7,1),         -- kích thước sản phẩm (đơn vị chuẩn: cm)
+  size_h_cm numeric(7,1),
+  size_raw text,                  -- chuỗi gốc OCR đọc được, vd '120x240'
+  orientation text generated always as (
+    case when size_w_cm is null or size_h_cm is null then null
+         when size_w_cm > size_h_cm then 'ngang'
+         when size_w_cm < size_h_cm then 'doc'
+         else 'vuong' end) stored,
+
+  colors text[] not null default '{}',     -- slug màu (FK logic tới colors)
+  palette_hex text[] not null default '{}',-- màu chủ đạo trích xuất (tối đa 5)
+  stone_type text references stone_types(slug),
+  tags text[] not null default '{}',
+  note text,
+
+  ocr_text text,
+  ocr_status text not null default 'pending', -- pending|done|failed|skipped
+  ocr_confidence real,
+  phash text,                     -- perceptual hash để cảnh báo ảnh trùng (phase 2)
+
+  posted_at date not null default current_date, -- "Ngày đăng" (sửa được)
+  created_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz          -- xoá mềm
+);
+
+create index on images using gin (colors);
+create index on images using gin (tags);
+create index on images (size_w_cm, size_h_cm);
+create index on images (posted_at desc);
+create index on images using gin (to_tsvector('simple', coalesce(code,'') || ' ' || coalesce(title,'') || ' ' || coalesce(note,'')));
+
+create table shares (
+  id uuid primary key default gen_random_uuid(),
+  token text unique not null,     -- ngẫu nhiên, ≥ 22 ký tự
+  title text,
+  image_ids uuid[] not null,
+  allow_download boolean not null default true,
+  expires_at timestamptz,         -- mặc định 30 ngày
+  created_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  view_count int not null default 0
+);
+
+create table profiles (
+  id uuid primary key references auth.users(id),
+  full_name text,
+  role text not null default 'staff' check (role in ('admin','staff'))
+);
+```
+
+**Storage:** bucket `stone-images` (private). Đường dẫn: `{yyyy}/{mm}/{image_id}/{original|thumb|medium}.{ext}`. Truy cập qua signed URL.
+
+**Kích thước:** luôn lưu theo **cm**. Nếu OCR đọc ra mm (vd `1200x2400`, số > 400 hoặc có chữ `mm`) thì chia 10. Quy ước: **Rộng × Cao**.
+
+## 6. Tính năng & thứ tự triển khai
+
+### Phase 1 — MVP (làm trước)
+1. **Setup:** Next.js, Tailwind, shadcn, Supabase client, migrations, seed bảng màu, auth email/password, proxy chặn route.
+2. **Thư viện ảnh (màn chính):**
+   - Chuyển đổi **Grid ↔ Table** (nhớ lựa chọn trong localStorage, có try/catch).
+   - Grid: thumbnail + mã + swatch màu + kích thước. Table: cột Ảnh, Mã, Màu, Kích thước, Loại, Ngày đăng, Người đăng.
+   - Infinite scroll (cursor theo `posted_at, id`), virtualized.
+   - Sắp xếp: mới nhất, cũ nhất, mã A→Z, kích thước.
+3. **Bộ lọc** (xem chi tiết UI ở `design.md`):
+   - Tìm nhanh theo mã/tiêu đề/ghi chú (debounce 250ms).
+   - Màu: chọn nhiều, chế độ **Có bất kỳ** (`&&`) / **Có tất cả** (`@>`).
+   - Kích thước: chọn nhanh preset phổ biến (chip) + khoảng Rộng/Cao min–max + **sai số ±cm** + tuỳ chọn "cho phép xoay" (khớp cả W×H và H×W).
+   - Hướng: Ngang / Dọc / Vuông.
+   - Ngày đăng: hôm nay, 7 ngày, 30 ngày, tuỳ chọn khoảng.
+   - Loại đá, tag.
+   - Mọi filter đồng bộ lên URL (`nuqs`) → copy link là ra đúng kết quả.
+   - Hiển thị chip filter đang áp dụng + "Xoá tất cả" + đếm số kết quả.
+4. **Upload hàng loạt:**
+   - Kéo-thả nhiều ảnh (tối đa 50/lần, ≤ 25MB/ảnh, JPG/PNG/HEIC/WebP).
+   - Với mỗi ảnh, chạy song song (giới hạn 3 worker): trích màu → OCR → parse kích thước → điền gợi ý.
+   - Bảng review: mỗi dòng 1 ảnh, sửa được Mã/Màu/Kích thước/Loại/Tag/Ngày đăng. Trường do máy gợi ý có badge "Tự động" + độ tin cậy.
+   - "Áp dụng cho các dòng đã chọn" (vd cùng loại đá, cùng ngày).
+   - Lưu: upload ảnh gốc → server tạo thumb/medium bằng sharp → insert DB. Có progress theo từng ảnh, retry khi lỗi.
+5. **Chi tiết ảnh:** xem lớn (zoom), sửa thông tin, tải ảnh gốc, copy ảnh vào clipboard, "Ảnh tương tự" (cùng màu + kích thước gần).
+6. **Chọn nhiều & gửi khách:** checkbox trên card/row, thanh SelectionBar dính đáy: **Tải ZIP**, **Copy link chia sẻ**, **Copy ảnh** (1 ảnh), Bỏ chọn. Giữ selection khi đổi filter.
+7. **Link chia sẻ:** tạo `/s/[token]` có hạn dùng, trang khách xem gallery đẹp, tải từng ảnh hoặc ZIP (nếu cho phép). Trang quản lý link: thu hồi, gia hạn, xem lượt xem.
+
+### Phase 2
+- OCR nâng cao bằng AI vision (bật bằng `NEXT_PUBLIC_FEATURE_AI_OCR=true`), dùng khi Tesseract tin cậy < 60% hoặc user bấm "Đọc lại bằng AI".
+- Cảnh báo ảnh trùng (pHash, khoảng cách Hamming ≤ 6).
+- Sửa hàng loạt (bulk edit) trong Table.
+- Bộ lọc đã lưu ("Mẫu xám 60×120").
+- Lịch sử thay đổi (audit log).
+- PWA để nhân viên upload từ điện thoại khi chụp.
+
+## 7. Logic OCR & phân loại tự động
+
+**Parse kích thước** (`lib/ocr/parse-size.ts`) — viết unit test đầy đủ:
+- Nhận dạng: `120x240`, `120 x 240`, `120X240`, `120*240`, `120×240`, `120 x 240 cm`, `1200x2400mm`, `1.2m x 2.4m`, `KT: 60x120`, `60-120` (chỉ khi có tiền tố KT/Size).
+- Chuẩn hoá về cm. Bỏ số nằm ngoài khoảng hợp lý 5–500 cm.
+- Nhiều ứng viên → chọn cặp có confidence cao nhất từ Tesseract, trả về tất cả để user chọn.
+- Tesseract config: `tessedit_char_whitelist = '0123456789xX×*.,-cmCMKTkt: '`, tiền xử lý ảnh: grayscale + tăng tương phản + scale 2x vùng có chữ.
+
+**Phân tích màu** (`lib/color/`):
+- Thu nhỏ ảnh về ~150px, bỏ pixel gần trắng/đen tuyệt đối ở viền (nền/khung), k-means k=5.
+- Map mỗi cluster tới màu chuẩn gần nhất theo ΔE2000; gợi ý các màu chiếm ≥ 15% diện tích (tối đa 3).
+- Lưu `palette_hex` để hiển thị và phục vụ "ảnh tương tự".
+
+**Nguyên tắc:** máy chỉ **gợi ý**, người dùng luôn xác nhận được trước khi lưu. Không bao giờ chặn upload vì OCR lỗi.
+
+## 8. Biến môi trường
+
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=        # chỉ dùng ở server
+ANTHROPIC_API_KEY=                # chỉ khi bật AI OCR
+NEXT_PUBLIC_FEATURE_AI_OCR=false
+NEXT_PUBLIC_CODE_PREFIX=TD        # tiền tố mã ảnh
+```
+
+## 9. Lệnh thường dùng
+
+```
+pnpm dev              # chạy local
+pnpm build            # build production
+pnpm lint             # eslint
+pnpm typecheck        # tsc --noEmit
+pnpm test             # vitest
+pnpm e2e              # playwright
+supabase db reset     # reset DB local + seed
+supabase gen types typescript --local > src/types/database.ts
+```
+
+## 10. Cách làm việc với Claude Code
+
+- Làm **theo từng mục của Phase 1**, mỗi mục xong thì chạy `pnpm typecheck && pnpm lint && pnpm test` rồi mới sang mục tiếp.
+- Trước khi làm một tính năng có UI, đọc mục tương ứng trong `design.md`.
+- Tuân thủ `rule.md`. Nếu cần lệch khỏi stack/quy tắc, **hỏi trước**, không tự quyết.
+- Sau mỗi migration mới: chạy lại `supabase gen types`.
+- Ngôn ngữ giao diện: **tiếng Việt**. Code, tên biến, commit: tiếng Anh.
