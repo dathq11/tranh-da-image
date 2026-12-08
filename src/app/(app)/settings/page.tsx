@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 import { PageContainer, PageHeader } from "@/components/layout/page-header"
-import { Badge } from "@/components/ui/badge"
+import { CatalogEditor } from "@/components/settings/catalog-editor"
 import { requireUser } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
 
@@ -34,39 +34,11 @@ export default async function SettingsPage() {
         }
       />
 
-      <section aria-labelledby="colors-heading" className="flex flex-col gap-3 rounded-lg border bg-surface p-4 sm:p-6">
-        <div className="flex items-center justify-between gap-2">
-          <h2 id="colors-heading" className="text-lg">Bảng màu chuẩn</h2>
-          <Badge variant="secondary">{colorsResult.data.length} màu</Badge>
-        </div>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          {colorsResult.data.map((color) => (
-            <li key={color.slug} className="flex items-center gap-2 text-sm">
-              <span
-                aria-hidden
-                className="size-7 shrink-0 rounded-full border"
-                // Swatch color comes from data — the one allowed inline color (rule.md §4).
-                style={{ backgroundColor: color.hex }}
-              />
-              <span className="truncate">{color.name_vi}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="stone-types-heading" className="flex flex-col gap-3 rounded-lg border bg-surface p-4 sm:p-6">
-        <div className="flex items-center justify-between gap-2">
-          <h2 id="stone-types-heading" className="text-lg">Loại đá</h2>
-          <Badge variant="secondary">{stoneTypesResult.data.length} loại</Badge>
-        </div>
-        <ul className="flex flex-wrap gap-2">
-          {stoneTypesResult.data.map((type) => (
-            <li key={type.slug}>
-              <Badge variant="outline" className="h-8 px-3 text-sm">{type.name_vi}</Badge>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <CatalogEditor
+        canEdit={isAdmin}
+        colors={colorsResult.data.map((color) => ({ slug: color.slug, name: color.name_vi, hex: color.hex }))}
+        stoneTypes={stoneTypesResult.data.map((type) => ({ slug: type.slug, name: type.name_vi }))}
+      />
     </PageContainer>
   )
 }

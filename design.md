@@ -194,6 +194,14 @@ Mỗi option hiển thị **số lượng kết quả** (facet count) khi khả 
 - Nút "Tải tất cả" (nếu cho phép). Link hết hạn → trang thông báo thân thiện.
 - **Mobile-first** (khách mở từ Zalo trên điện thoại).
 
+## 9b. Cài đặt `/settings`
+
+- Hai thẻ: **Bảng màu chuẩn** và **Loại đá**, mỗi thẻ có badge đếm và nút **Thêm** ở góc phải.
+- Admin: mỗi dòng có Sửa (Dialog) và Xoá (AlertDialog). Màu có thêm ↑/↓ để đổi thứ tự hiển thị trong bộ lọc và ô chọn màu; Dialog màu gồm tên + ô chọn màu + mã hex.
+- Không xoá được mục đang có ảnh dùng: toast báo "Đang dùng cho N ảnh — …".
+- Slug sinh từ tên khi tạo và không đổi về sau (ảnh và link lọc lưu slug); sửa chỉ đổi tên/màu hiển thị.
+- Staff: chỉ xem (lưới swatch + chip loại đá).
+
 ## 10. Component (shadcn) sử dụng
 
 Button, Input, Checkbox, Toggle Group (segmented), Badge, Dialog, Sheet, Drawer (mobile), Popover, Tooltip, Dropdown Menu, Command (⌘K), Calendar + Date range, Table, Skeleton, Toast (Base UI toast manager), Slider, Tabs, Scroll Area, Alert Dialog (xoá).
