@@ -1,35 +1,31 @@
 "use client"
 
 import * as React from "react"
-import { z } from "zod"
 
-import { EMPTY_SELECTION, MAX_SELECTION, type Selection } from "@/lib/selection/selection"
+import { EMPTY_SELECTION, type Selection } from "@/lib/selection/selection"
 
 /**
- * Library selection kept outside React so it survives filter changes and a round trip to a
- * detail page, and in sessionStorage so a reload of the tab keeps it (rule.md §10: try/catch).
+ * Library selection kept in memory, outside React, so it survives a round trip to a detail page
+ * (client-side navigation). It is deliberately not persisted: reloading the tab starts with
+ * nothing selected.
  */
 
-const STORAGE_KEY = "stone-gallery:selection"
-const storedSchema = z.array(z.object({ id: z.string().max(64), code: z.string().max(32) })).max(MAX_SELECTION)
+/** Written by an earlier version that kept the selection across reloads; cleared once on load. */
+const LEGACY_STORAGE_KEY = "stone-gallery:selection"
 
-let current: Selection | null = null
+let current: Selection = EMPTY_SELECTION
 const listeners = new Set<() => void>()
 
-function load(): Selection {
+if (typeof window !== "undefined") {
   try {
-    const raw = window.sessionStorage.getItem(STORAGE_KEY)
-    if (!raw) return EMPTY_SELECTION
-    const parsed = storedSchema.safeParse(JSON.parse(raw))
-    return parsed.success ? new Map(parsed.data.map((item) => [item.id, item])) : EMPTY_SELECTION
+    window.sessionStorage.removeItem(LEGACY_STORAGE_KEY)
   } catch {
-    return EMPTY_SELECTION
+    // Storage unavailable (private mode): nothing to clean up.
   }
 }
 
 /** Latest selection, for event handlers that must not re-subscribe on every change. */
 export function getSelection(): Selection {
-  current ??= load()
   return current
 }
 
@@ -44,12 +40,6 @@ function subscribe(listener: () => void) {
 
 export function setSelection(next: Selection) {
   current = next
-  try {
-    if (next.size === 0) window.sessionStorage.removeItem(STORAGE_KEY)
-    else window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify([...next.values()]))
-  } catch {
-    // Storage unavailable (private mode, quota): the selection still lives for this page.
-  }
   for (const listener of listeners) listener()
 }
 
