@@ -196,6 +196,7 @@ create table profiles (
 - Bộ lọc đã lưu ("Mẫu xám 60×120").
 - Lịch sử thay đổi (audit log).
 - PWA để nhân viên upload từ điện thoại khi chụp.
+- Upload **video** mẫu đá (đề xuất, chờ chốt): nén ở client trước khi upload (WebCodecs, cần thêm `mediabunny` — phải được đồng ý) về MP4 H.264 1080p (cạnh dài ≤ 1920), 30fps, ~4 Mbps + AAC 96k, tối đa 60 giây (~15 MB/30 s, ~31 MB/60 s, dưới giới hạn 50 MB/file của Supabase Free). Trình duyệt không nén được: nhận file gốc ≤ 50 MB. Không OCR (kích thước tự nhập); màu gợi ý từ 1 khung hình làm poster/thumbnail. Thư viện hiện ▶ + thời lượng; trang chi tiết/khách phát trực tiếp; ZIP gồm `.mp4`. Cần migration (loại media, thời lượng, đường dẫn video) và cân nhắc Supabase Pro vì dung lượng.
 
 ## 7. Logic OCR & phân loại tự động
 
