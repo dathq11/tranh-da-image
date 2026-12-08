@@ -23,8 +23,9 @@ describe("orderFor", () => {
     expect(orderFor("size")[0]).toEqual({ column: "size_area", ascending: true, nullsFirst: false })
   })
 
-  it("orders newest by date then id descending", () => {
-    expect(orderFor("newest").map((o) => o.ascending)).toEqual([false, false])
+  it("orders newest by date, then code (latest upload of the day first), then id, all descending", () => {
+    expect(orderFor("newest").map((o) => o.column)).toEqual(["posted_at", "code", "id"])
+    expect(orderFor("newest").map((o) => o.ascending)).toEqual([false, false, false])
   })
 })
 
@@ -42,15 +43,15 @@ describe("quoteFilterValue", () => {
 })
 
 describe("cursorFilter", () => {
-  it("newest: earlier date, or same date with smaller id", () => {
+  it("newest: earlier date, or same date with smaller code, or same code with smaller id", () => {
     expect(cursorFilter(cursorFromRow("newest", row))).toBe(
-      `posted_at.lt."2026-12-07",and(posted_at.eq."2026-12-07",id.lt."${ID}")`
+      `posted_at.lt."2026-12-07",and(posted_at.eq."2026-12-07",code.lt."TD-000123"),and(posted_at.eq."2026-12-07",code.eq."TD-000123",id.lt."${ID}")`
     )
   })
 
-  it("oldest: later date, or same date with larger id", () => {
+  it("oldest: later date, or same date with larger code, or same code with larger id", () => {
     expect(cursorFilter(cursorFromRow("oldest", row))).toBe(
-      `posted_at.gt."2026-12-07",and(posted_at.eq."2026-12-07",id.gt."${ID}")`
+      `posted_at.gt."2026-12-07",and(posted_at.eq."2026-12-07",code.gt."TD-000123"),and(posted_at.eq."2026-12-07",code.eq."TD-000123",id.gt."${ID}")`
     )
   })
 
@@ -80,8 +81,8 @@ describe("cursorFilter", () => {
 
 describe("cursorFilterBefore / reverseOrder", () => {
   it("mirrors cursorFilter for each sort", () => {
-    expect(cursorFilterBefore({ sort: "newest", postedAt: "2026-12-07", id: "b" })).toBe(
-      'posted_at.gt."2026-12-07",and(posted_at.eq."2026-12-07",id.gt."b")'
+    expect(cursorFilterBefore({ sort: "newest", postedAt: "2026-12-07", code: "TD-2", id: "b" })).toBe(
+      'posted_at.gt."2026-12-07",and(posted_at.eq."2026-12-07",code.gt."TD-2"),and(posted_at.eq."2026-12-07",code.eq."TD-2",id.gt."b")'
     )
     expect(cursorFilterBefore({ sort: "code", code: "TD-2", id: "b" })).toBe('code.lt."TD-2",and(code.eq."TD-2",id.lt."b")')
     expect(cursorFilterBefore({ sort: "size", area: null, id: "b" })).toBe(
