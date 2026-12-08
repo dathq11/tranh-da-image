@@ -133,7 +133,7 @@ Thứ tự theo tần suất dùng (từ trên xuống). Gọn là chính:
 2. **Kích thước**
    - Chip (mọi chip/segmented trong bộ lọc) khi chọn đổi sang nền `--primary` chữ trắng cho dễ nhận biết. Chip preset nhỏ (lấy từ 8 kích thước xuất hiện nhiều nhất trong DB, kèm số lượng): `60×120 (84)` `120×240 (52)` …
    - Segmented `Chính xác | Trong khoảng` trên cùng. Đổi chế độ thì xoá điều kiện của chế độ kia (không để lọc ẩn).
-   - **Chính xác:** chip preset + hàng nhập tay `[Rộng] × [Cao] [+ Thêm]` (thêm thành 1 chip). Khớp đúng kích thước, không sai số.
+   - **Chính xác:** chỉ chọn chip preset (không có ô nhập tay). Khớp đúng kích thước, không sai số.
    - **Trong khoảng:** `Rộng [Từ] – [Đến] cm`, `Cao [Từ] – [Đến] cm`; bỏ trống 1 ô = không giới hạn; áp dụng khi rời ô/Enter. Chip: `Rộng 100–150, Cao ≥ 200 cm`.
    - Không có sai số ±cm (đã bỏ theo yêu cầu khách).
    - Chip nét đứt "Chưa có kích thước" cuối hàng chip (tìm ảnh còn thiếu kích thước để bổ sung).

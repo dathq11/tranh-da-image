@@ -173,7 +173,7 @@ create table profiles (
 3. **Bộ lọc** (xem chi tiết UI ở `design.md`):
    - Tìm nhanh theo mã/tên/**mô tả** (cột `note`, debounce 250ms, mọi từ phải khớp, bỏ dấu) — ô search trên cùng FilterPanel.
    - Màu: chọn nhiều, chế độ **Có bất kỳ** (`&&`) / **Có tất cả** (`@>`).
-   - Kích thước: 2 chế độ **Chính xác** (chip preset phổ biến + tự nhập Rộng × Cao) và **Trong khoảng** (Rộng từ–đến, Cao từ–đến, bỏ trống = không giới hạn). Luôn khớp cả W×H và H×W (không có tuỳ chọn xoay). Không có sai số ±cm (đã bỏ).
+   - Kích thước: 2 chế độ **Chính xác** (chỉ chip preset phổ biến) và **Trong khoảng** (Rộng từ–đến, Cao từ–đến, bỏ trống = không giới hạn). Luôn khớp cả W×H và H×W (không có tuỳ chọn xoay). Không có sai số ±cm (đã bỏ).
    - Ngày đăng: hôm nay, 7 ngày, 30 ngày, tuỳ chọn khoảng.
    - Loại đá. (Không có bộ lọc Tag: tag đã được thay bằng "Mô tả" tự do, tìm qua ô search; cột `tags` giữ lại nhưng không dùng.)
    - Mọi filter đồng bộ lên URL (`nuqs`) → copy link là ra đúng kết quả.

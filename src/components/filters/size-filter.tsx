@@ -1,21 +1,17 @@
 "use client"
 
-import { PlusIcon } from "lucide-react"
 import * as React from "react"
 
 import type { SizePreset } from "@/components/filters/use-filter-facets"
 import type { SetFilters } from "@/components/filters/use-gallery-filters"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { formatSizeTarget } from "@/lib/filters/describe"
 import {
   SIZE_MAX_CM,
-  SIZE_MIN_CM,
   parseSizeTarget,
   serializeSizeTarget,
   type GalleryFilters,
-  type SizeTarget,
 } from "@/lib/filters/schema"
 import { formatCount } from "@/lib/gallery/format"
 
@@ -41,7 +37,7 @@ function parseCm(raw: string): number | null {
 }
 
 /**
- * design.md §5.2: "Chính xác" = preset chips + typed Rộng × Cao; "Trong khoảng" = Rộng/Cao
+ * design.md §5.2: "Chính xác" = preset chips; "Trong khoảng" = Rộng/Cao
  * from–to. Both always match either orientation. Switching mode clears the other mode,
  * so no hidden size filter is left behind.
  */
@@ -95,7 +91,7 @@ export function SizeFilter({ filters, setFilters, presets }: SizeFilterProps) {
 
 function ExactSizes({ filters, setFilters, presets }: SizeFilterProps) {
   const selected = [...filters.kt.map(serializeSizeTarget), ...(filters.nosize ? [NO_SIZE] : [])]
-  // Typed and shared sizes stay visible as chips even if they are not in the top 8.
+  // Sizes from a shared link stay visible as chips even if they are not in the top 8.
   const chips = [
     ...presets.map((preset) => ({ key: serializeSizeTarget(preset), target: preset, count: preset.count as number | null })),
     ...filters.kt
@@ -103,82 +99,29 @@ function ExactSizes({ filters, setFilters, presets }: SizeFilterProps) {
       .map((target) => ({ key: serializeSizeTarget(target), target, count: null })),
   ]
 
-  function add(target: SizeTarget) {
-    const key = serializeSizeTarget(target)
-    if (filters.kt.some((t) => serializeSizeTarget(t) === key)) return
-    setFilters({ kt: [...filters.kt, target] })
-  }
-
   return (
-    <div className="flex flex-col gap-2">
-      <ToggleGroup
-        aria-label="Kích thước phổ biến"
-        multiple
-        variant="outline"
-        size="sm"
-        value={selected}
-        onValueChange={(values) => {
-          const kt = values.flatMap((value) => parseSizeTarget(String(value)) ?? [])
-          setFilters({ kt: kt.length > 0 ? kt : null, nosize: values.includes(NO_SIZE) || null })
-        }}
-        className="flex flex-wrap justify-start"
-      >
-        {chips.map(({ key, target, count }) => (
-          <ToggleGroupItem key={key} value={key} className={`h-7 gap-0.5 px-2 text-xs tabular ${ACTIVE}`}>
-            {formatSizeTarget(target)}
-            {count !== null && <span className="text-muted-foreground">({formatCount(count)})</span>}
-          </ToggleGroupItem>
-        ))}
-        <ToggleGroupItem value={NO_SIZE} className={`h-7 gap-0.5 border-dashed px-2 text-xs aria-pressed:border-solid ${ACTIVE}`}>
-          Chưa có kích thước
+    <ToggleGroup
+      aria-label="Kích thước phổ biến"
+      multiple
+      variant="outline"
+      size="sm"
+      value={selected}
+      onValueChange={(values) => {
+        const kt = values.flatMap((value) => parseSizeTarget(String(value)) ?? [])
+        setFilters({ kt: kt.length > 0 ? kt : null, nosize: values.includes(NO_SIZE) || null })
+      }}
+      className="flex flex-wrap justify-start"
+    >
+      {chips.map(({ key, target, count }) => (
+        <ToggleGroupItem key={key} value={key} className={`h-7 gap-0.5 px-2 text-xs tabular ${ACTIVE}`}>
+          {formatSizeTarget(target)}
+          {count !== null && <span className="text-muted-foreground">({formatCount(count)})</span>}
         </ToggleGroupItem>
-      </ToggleGroup>
-      <AddExactSize onAdd={add} />
-    </div>
-  )
-}
-
-/** Rộng × Cao typed by hand; added as one more chip. */
-function AddExactSize({ onAdd }: { onAdd: (target: SizeTarget) => void }) {
-  const [w, setW] = React.useState("")
-  const [h, setH] = React.useState("")
-  const width = parseCm(w)
-  const height = parseCm(h)
-  const inRange = (v: number | null) => v !== null && v >= SIZE_MIN_CM && v <= SIZE_MAX_CM
-  const valid = inRange(width) && inRange(height)
-
-  function submit(event: React.FormEvent) {
-    event.preventDefault()
-    if (!valid || width === null || height === null) return
-    onAdd({ w: Math.round(width * 10) / 10, h: Math.round(height * 10) / 10 })
-    setW("")
-    setH("")
-  }
-
-  return (
-    <form onSubmit={submit} className="grid grid-cols-[1fr_auto_1fr_auto] items-center gap-1.5">
-      <SizeInput label="Rộng" value={w} onChange={setW} />
-      <span aria-hidden className="text-xs text-muted-foreground">×</span>
-      <SizeInput label="Cao" value={h} onChange={setH} />
-      <Button type="submit" variant="outline" size="sm" disabled={!valid} aria-label="Thêm kích thước">
-        <PlusIcon aria-hidden />
-        Thêm
-      </Button>
-    </form>
-  )
-}
-
-function SizeInput({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <Input
-      inputMode="decimal"
-      enterKeyHint="done"
-      aria-label={`${label} (cm)`}
-      placeholder={label}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      className="h-8 min-w-0 tabular"
-    />
+      ))}
+      <ToggleGroupItem value={NO_SIZE} className={`h-7 gap-0.5 border-dashed px-2 text-xs aria-pressed:border-solid ${ACTIVE}`}>
+        Chưa có kích thước
+      </ToggleGroupItem>
+    </ToggleGroup>
   )
 }
 
