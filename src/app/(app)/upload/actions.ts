@@ -165,7 +165,7 @@ export async function finalizeUpload(input: unknown): Promise<FinalizeResult> {
     colors: data.colors,
     palette_hex: data.paletteHex.map((hex) => hex.toLowerCase()),
     stone_type: data.stoneType,
-    tags: data.tags,
+    note: data.note,
     ocr_text: data.ocrText,
     ocr_status: data.ocrStatus,
     ocr_confidence: data.ocrConfidence,

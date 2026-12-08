@@ -10,7 +10,7 @@ import type { FinalizeInput, Reservation } from "@/lib/upload/schema"
  */
 
 export type Phase = "pending" | "uploading" | "saving" | "saved" | "error"
-export type EditableField = "code" | "colors" | "size" | "stoneType" | "tags" | "postedAt"
+export type EditableField = "code" | "colors" | "size" | "stoneType" | "note" | "postedAt"
 
 export type ReviewRow = {
   key: string
@@ -28,7 +28,8 @@ export type ReviewRow = {
   sizeH: number | null
   sizeRaw: string | null
   stoneType: string | null
-  tags: string[]
+  /** "Mô tả": free text, searchable from the library. */
+  note: string
   postedAt: string
 
   /** Fields still holding the machine's suggestion (cleared once the user edits them). */
@@ -50,7 +51,7 @@ export type ReviewRow = {
   selected: boolean
 }
 
-export type FieldPatch = Partial<Pick<ReviewRow, "code" | "colors" | "stoneType" | "tags" | "postedAt">> & {
+export type FieldPatch = Partial<Pick<ReviewRow, "code" | "colors" | "stoneType" | "note" | "postedAt">> & {
   size?: { w: number | null; h: number | null; raw?: string | null }
 }
 
@@ -83,7 +84,7 @@ export function newRow(key: string, fileName: string, fileSize: number, postedAt
     sizeH: null,
     sizeRaw: null,
     stoneType: null,
-    tags: [],
+    note: "",
     postedAt,
     auto: { code: false, colors: false, size: false },
     sizeConfidence: null,
@@ -133,9 +134,9 @@ function applyPatch(row: ReviewRow, patch: FieldPatch): ReviewRow {
     next.stoneType = patch.stoneType
     touched.push("stoneType")
   }
-  if (patch.tags !== undefined) {
-    next.tags = patch.tags
-    touched.push("tags")
+  if (patch.note !== undefined) {
+    next.note = patch.note
+    touched.push("note")
   }
   if (patch.postedAt !== undefined) {
     next.postedAt = patch.postedAt
@@ -229,7 +230,7 @@ export function reviewReducer(rows: ReviewRow[], action: ReviewAction): ReviewRo
     case "failed":
       return update(rows, action.key, (row) => {
         const field = action.field ? (FIELD_ALIASES[action.field] ?? action.field) : null
-        const known = ["code", "colors", "size", "stoneType", "tags", "postedAt"].includes(field ?? "")
+        const known = ["code", "colors", "size", "stoneType", "note", "postedAt"].includes(field ?? "")
         return {
           ...row,
           phase: "error",
@@ -290,7 +291,7 @@ export function toFinalizeInput(row: ReviewRow): FinalizeInput {
     sizeH: row.sizeH,
     sizeRaw: row.sizeRaw,
     stoneType: row.stoneType,
-    tags: row.tags,
+    note: row.note.trim() || null,
     postedAt: row.postedAt,
     ocrStatus: row.ocrStatus === "pending" ? "skipped" : row.ocrStatus,
     ocrText: row.ocrText,
@@ -299,6 +300,3 @@ export function toFinalizeInput(row: ReviewRow): FinalizeInput {
 }
 
 /** "vân mây, bóng ,  vân mây" → ["vân mây", "bóng"] */
-export function parseTags(input: string): string[] {
-  return [...new Set(input.split(/[,;\n]/).map((t) => t.trim().replace(/\s+/g, " ")).filter(Boolean))].slice(0, 20)
-}

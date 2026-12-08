@@ -43,8 +43,6 @@ export function describeGroup(group: FilterGroup, filters: GalleryFilters, looku
     }
     case "type":
       return `Loại: ${list(filters.type, lookups.stoneTypeNames)}`
-    case "tags":
-      return `Tag: ${list(filters.tags)}`
     case "nosize":
       return "Chưa có kích thước"
     case "nocolor":

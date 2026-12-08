@@ -66,6 +66,6 @@ describe("filter groups", () => {
   it("clear all keeps sort out of the patch", () => {
     const patch = clearAllPatch()
     expect(patch).not.toHaveProperty("sort")
-    expect(Object.keys(patch)).toContain("tags")
+    expect(Object.keys(patch)).toContain("type")
   })
 })

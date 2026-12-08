@@ -1,5 +1,4 @@
 import { ColorSwatches } from "@/components/gallery/color-swatch"
-import { Badge } from "@/components/ui/badge"
 import { formatOrientation, formatPostedAt, formatSize } from "@/lib/gallery/format"
 import type { ColorOption } from "@/types/gallery"
 
@@ -8,7 +7,6 @@ export type DetailFacts = {
   sizeW: number | null
   sizeH: number | null
   stoneType: string | null
-  tags: string[]
   postedAt: string
   note: string | null
 }
@@ -23,7 +21,7 @@ type DetailInfoProps = {
 const orientationOf = (w: number | null, h: number | null) =>
   w === null || h === null ? null : w > h ? "ngang" : w < h ? "doc" : "vuong"
 
-/** design.md §7 read-only facts: Màu, KT, Hướng, Loại, Tag, Ngày đăng, Người đăng. */
+/** design.md §7 read-only facts: Màu, KT, Hướng, Loại, Ngày đăng, Người đăng, Mô tả. */
 export function DetailInfo({ facts, colors, stoneTypes, creatorName }: DetailInfoProps) {
   const colorNames = facts.colors.flatMap((slug) => (colors[slug] ? [colors[slug].name_vi] : []))
   const rows: [string, React.ReactNode][] = [
@@ -39,18 +37,6 @@ export function DetailInfo({ facts, colors, stoneTypes, creatorName }: DetailInf
     ["Kích thước", formatSize(facts.sizeW, facts.sizeH)],
     ["Hướng", formatOrientation(orientationOf(facts.sizeW, facts.sizeH))],
     ["Loại đá", facts.stoneType ? (stoneTypes[facts.stoneType] ?? facts.stoneType) : null],
-    [
-      "Tag",
-      facts.tags.length > 0 ? (
-        <span className="flex flex-wrap gap-1">
-          {facts.tags.map((tag) => (
-            <Badge key={tag} variant="secondary">
-              {tag}
-            </Badge>
-          ))}
-        </span>
-      ) : null,
-    ],
     ["Ngày đăng", formatPostedAt(facts.postedAt)],
     ["Người đăng", creatorName],
   ]
@@ -67,7 +53,7 @@ export function DetailInfo({ facts, colors, stoneTypes, creatorName }: DetailInf
       </dl>
       {facts.note && (
         <div className="rounded-md bg-surface-muted p-3 text-sm whitespace-pre-line">
-          <p className="mb-1 text-xs font-medium text-muted-foreground">Ghi chú nội bộ</p>
+          <p className="mb-1 text-xs font-medium text-muted-foreground">Mô tả</p>
           {facts.note}
         </div>
       )}

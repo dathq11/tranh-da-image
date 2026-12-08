@@ -64,7 +64,7 @@ Màu nhấn **không** dùng đỏ/vàng/nâu đậm để tránh lẫn với m�
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│ Topbar: Logo | [🔍 Tìm mã, tên, ghi chú…  ⌘K ]   [+ Tải ảnh lên] 👤 │
+│ Topbar: Logo | [🔍 Tìm mã, tên, mô tả…  ⌘K ]   [+ Tải ảnh lên] 👤 │
 ├────────────┬─────────────────────────────────────────────────────┤
 │ Sidebar    │ Toolbar: 1.248 ảnh · [chip filter…] Xoá tất cả       │
 │ (nav 64px  │          Sắp xếp ▾      [⊞ Lưới | ☰ Bảng]  Cỡ ảnh ─○─ │
@@ -105,7 +105,7 @@ Màu nhấn **không** dùng đỏ/vàng/nâu đậm để tránh lẫn với m�
 - Placeholder dùng blurhash, rồi fade-in thumbnail.
 
 ### 4.2 Table view
-| ☐ | Ảnh (48px) | Mã | Màu | Kích thước (cm) | Hướng | Loại đá | Tag | Ngày đăng | Người đăng | ⋯ |
+| ☐ | Ảnh (48px) | Mã | Màu | Kích thước (cm) | Hướng | Loại đá | Mô tả | Ngày đăng | Người đăng | ⋯ |
 - Header dính, cột Mã & Ảnh dính trái khi cuộn ngang.
 - Sắp xếp bằng click header (Mã, Kích thước, Ngày đăng).
 - Cột Màu: swatch tròn 14px + tooltip tên màu.
@@ -138,11 +138,10 @@ Thứ tự theo tần suất dùng (từ trên xuống). Gọn là chính:
    - Luôn tìm cả 2 chiều (chọn 297×196 ra cả ảnh ghi 196×297), không có ô tuỳ chọn xoay.
 3. **Ngày đăng:** chip `Hôm nay` `7 ngày` `30 ngày` `Năm nay` + date range picker (định dạng dd/MM/yyyy).
 4. **Loại đá:** checkbox list có ô tìm nếu > 8 mục.
-5. **Tag:** combobox chọn nhiều.
 
 Mỗi option hiển thị **số lượng kết quả** (facet count) khi khả thi. Số lượng cập nhật theo các filter khác.
 
-Không có bộ lọc Hướng (đã bỏ); hướng Ngang/Dọc/Vuông vẫn hiện như thông tin trên thẻ, bảng và trang chi tiết.
+Không có bộ lọc Tag (tag đã thành "Mô tả", tìm bằng ô search) và không có bộ lọc Hướng (đã bỏ); hướng Ngang/Dọc/Vuông vẫn hiện như thông tin trên thẻ, bảng và trang chi tiết.
 
 **ActiveFilterChips** trên toolbar: `Màu: Xám, Trắng ✕` `KT: 120×240 ±5 ✕` `30 ngày ✕` · `Xoá tất cả`.
 
@@ -153,12 +152,12 @@ Không có bộ lọc Hướng (đã bỏ); hướng Ngang/Dọc/Vuông vẫn hi
 - Ghi chú: JPG, PNG, HEIC, WebP · tối đa 200 ảnh, 25MB/ảnh.
 
 ### Bước 2 — Bảng review (hiện ngay khi thả ảnh, xử lý chạy nền)
-| ☐ | Ảnh | Mã | Màu | Kích thước | Loại đá | Tag | Ngày đăng | Trạng thái |
+| ☐ | Ảnh | Mã | Màu | Kích thước | Loại đá | Mô tả | Ngày đăng | Trạng thái |
 - Ô do máy điền (màu, kích thước) chỉ hiện giá trị đã điền, **không badge, không %, không viền cảnh báo, không chữ "Kiểm tra lại"**: ô đã có giá trị nghĩa là máy đã điền, người dùng sửa được ngay.
 - Nhiều ứng viên kích thước → dropdown chọn nhanh.
 - Cột Trạng thái: `Đang đọc…` (spinner) → `Sẵn sàng` → `Đang tải lên 45%` → `Đã lưu ✓` / `Lỗi — Thử lại`.
 - Click thumbnail → panel bên phải xem ảnh lớn, **vùng OCR tìm thấy chữ được khoanh** để user đối chiếu.
-- Thanh hành động khi chọn dòng: "Áp dụng cho N dòng: Loại đá ▾ · Màu ▾ · Tag ▾ · Ngày đăng ▾" — **dính (sticky) ngay dưới Topbar** khi cuộn bảng.
+- Thanh hành động khi chọn dòng: "Áp dụng cho N dòng: Loại đá ▾ · Màu ▾ · Mô tả ▾ · Ngày đăng ▾" — **dính (sticky) ngay dưới Topbar** khi cuộn bảng.
 - Nút chính đáy phải: **Lưu tất cả (12)**; nút phụ: Huỷ.
 - Lô upload sống ở layout `(app)`: chuyển sang trang khác trong app thì đọc/lưu **vẫn chạy tiếp**. Ngoài màn Tải lên hiện thẻ tiến trình (điện thoại: dưới Topbar, gọn 1 dòng; desktop: góc dưới phải): "Đang đọc N ảnh…" / "Đang lưu X/Y ảnh" + thanh tiến trình / "N ảnh chưa lưu được" / "N ảnh chờ bấm Lưu", bấm vào để quay lại. Lưu xong hết khi đang ở trang khác → toast + tự dọn lô. Đóng tab/tải lại trang khi còn ảnh chưa lưu → trình duyệt cảnh báo (dữ liệu chỉ nằm trong bộ nhớ).
 - Mã tự sinh dạng `TD-000124`, sửa được; báo lỗi inline nếu trùng.
@@ -172,7 +171,7 @@ Không có bộ lọc Hướng (đã bỏ); hướng Ngang/Dọc/Vuông vẫn hi
 │                               │ KT   120 × 240 cm    │
 │                               │ Hướng Dọc            │
 │                               │ Loại  Marble         │
-│                               │ Tag   vân mây, bóng  │
+│                               │ Mô tả vân mây, bóng  │
 │                               │ Ngày đăng 07/12/2026 │
 │                               │ Người đăng Lan       │
 │                               │ ──────────────────── │
@@ -196,7 +195,7 @@ Không có bộ lọc Hướng (đã bỏ); hướng Ngang/Dọc/Vuông vẫn hi
 ## 9. Trang chia sẻ cho khách `/s/[token]`
 
 - Không có sidebar/nav nội bộ. Header: logo công ty + tiêu đề link.
-- Grid ảnh lớn, dưới mỗi ảnh: mã + kích thước (không lộ người đăng, ghi chú nội bộ, tag).
+- Grid ảnh lớn, dưới mỗi ảnh: mã + kích thước (không lộ người đăng, mô tả nội bộ).
 - Lightbox xem ảnh lớn, vuốt trên mobile.
 - Nút "Tải tất cả" (nếu cho phép). Link hết hạn → trang thông báo thân thiện.
 - **Mobile-first** (khách mở từ Zalo trên điện thoại).
@@ -226,7 +225,7 @@ Component tự tạo: `ColorSwatch`, `ColorSwatchPicker`, `SizeRangeFilter`, `Im
 
 | Ngữ cảnh | Câu chữ |
 |---|---|
-| Placeholder tìm kiếm | Tìm theo mã, tên hoặc ghi chú… |
+| Placeholder tìm kiếm | Tìm theo mã, tên hoặc mô tả… |
 | Badge gợi ý | ✦ Tự động |
 | Lưu xong | Đã lưu 12 ảnh |
 | Trùng mã | Mã này đã tồn tại |

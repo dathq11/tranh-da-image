@@ -21,7 +21,6 @@ const factsOf = (i: EditableImage): DetailFacts => ({
   sizeW: i.size_w_cm,
   sizeH: i.size_h_cm,
   stoneType: i.stone_type,
-  tags: i.tags,
   postedAt: i.posted_at,
   note: i.note,
 })
@@ -34,7 +33,6 @@ function formFieldsFrom(values: EditFormValues): EditFormFields {
     sizeW: values.sizeW?.toString() ?? "",
     sizeH: values.sizeH?.toString() ?? "",
     stoneType: values.stoneType,
-    tags: values.tags.join(", "),
     note: values.note,
     postedAt: values.postedAt,
   }
@@ -67,7 +65,6 @@ export function useImageDetailState(image: EditableImage, query: string) {
       sizeW: values.sizeW,
       sizeH: values.sizeH,
       stoneType: values.stoneType,
-      tags: values.tags,
       postedAt: values.postedAt,
       note: values.note || null,
     })

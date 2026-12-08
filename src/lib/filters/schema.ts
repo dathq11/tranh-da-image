@@ -93,7 +93,6 @@ export const filterParsers = {
   from: isoDayParser,
   to: isoDayParser,
   type: parseAsArrayOf(parseAsString).withDefault([]),
-  tags: parseAsArrayOf(parseAsString).withDefault([]),
   nosize: parseAsBoolean.withDefault(false),
   nocolor: parseAsBoolean.withDefault(false),
 }
@@ -108,7 +107,6 @@ export type GalleryFilters = {
   from: string | null
   to: string | null
   type: string[]
-  tags: string[]
   nosize: boolean
   nocolor: boolean
 }
@@ -123,13 +121,12 @@ export const EMPTY_FILTERS: GalleryFilters = {
   from: null,
   to: null,
   type: [],
-  tags: [],
   nosize: false,
   nocolor: false,
 }
 
 /** Filter groups, used for the "Bộ lọc (N)" badge and per-chip removal. */
-export const FILTER_GROUPS = ["q", "colors", "size", "date", "type", "tags", "nosize", "nocolor"] as const
+export const FILTER_GROUPS = ["q", "colors", "size", "date", "type", "nosize", "nocolor"] as const
 export type FilterGroup = (typeof FILTER_GROUPS)[number]
 
 /** URL keys reset when a group is removed. Modifiers (cm, tol) only matter with their group. */
@@ -139,7 +136,6 @@ export const GROUP_KEYS: Record<FilterGroup, (keyof GalleryFilters)[]> = {
   size: ["kt", "tol"],
   date: ["d", "from", "to"],
   type: ["type"],
-  tags: ["tags"],
   nosize: ["nosize"],
   nocolor: ["nocolor"],
 }
@@ -151,7 +147,6 @@ export function activeGroups(filters: GalleryFilters): FilterGroup[] {
     size: filters.kt.length > 0,
     date: filters.d !== null || filters.from !== null || filters.to !== null,
     type: filters.type.length > 0,
-    tags: filters.tags.length > 0,
     nosize: filters.nosize,
     nocolor: filters.nocolor,
   }

@@ -1,14 +1,13 @@
 import { z } from "zod"
 
 import { MAX_SIDE_CM, MIN_SIDE_CM } from "@/lib/ocr/parse-size"
-import { parseTags } from "@/lib/upload/review-state"
 import {
   codeSchema,
   colorsSchema,
   isoDaySchema,
   sideSchema,
   stoneTypeSchema,
-  tagsSchema,
+  noteSchema,
   uuidSchema,
 } from "@/lib/upload/schema"
 
@@ -37,8 +36,7 @@ export const imageEditSchema = z
     sizeW: sideSchema.nullable(),
     sizeH: sideSchema.nullable(),
     stoneType: stoneTypeSchema,
-    tags: tagsSchema,
-    note: nullableText(2000),
+    note: noteSchema,
     postedAt: isoDaySchema,
   })
   .refine((v) => (v.sizeW === null) === (v.sizeH === null), sizeRule)
@@ -70,7 +68,6 @@ export const editFormSchema = z
     sizeW: cmText,
     sizeH: cmText,
     stoneType: stoneTypeSchema,
-    tags: z.string().transform(parseTags),
     note: z.string().trim().max(2000, "Tối đa 2000 ký tự"),
     postedAt: isoDaySchema,
   })
@@ -87,7 +84,6 @@ export type EditableImage = {
   size_w_cm: number | null
   size_h_cm: number | null
   stone_type: string | null
-  tags: string[]
   note: string | null
   posted_at: string
 }
@@ -100,7 +96,6 @@ export function toFormFields(image: EditableImage): EditFormFields {
     sizeW: image.size_w_cm?.toString() ?? "",
     sizeH: image.size_h_cm?.toString() ?? "",
     stoneType: image.stone_type,
-    tags: image.tags.join(", "),
     note: image.note ?? "",
     postedAt: image.posted_at,
   }
@@ -115,7 +110,6 @@ export function toEditInput(id: string, values: EditFormValues): ImageEditInput 
     sizeW: values.sizeW,
     sizeH: values.sizeH,
     stoneType: values.stoneType,
-    tags: values.tags,
     note: values.note,
     postedAt: values.postedAt,
   }

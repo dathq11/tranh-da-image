@@ -10,28 +10,26 @@ const image = {
   size_w_cm: 120,
   size_h_cm: 240,
   stone_type: "marble",
-  tags: ["bóng"],
-  note: null,
+  note: "Vân mây",
   posted_at: "2026-12-07",
 }
 
 describe("editFormSchema", () => {
   it("round-trips an image through the form", () => {
     const values = editFormSchema.parse(toFormFields(image))
-    expect(values).toMatchObject({ code: "TD-000123", sizeW: 120, sizeH: 240, tags: ["bóng"], title: "" })
+    expect(values).toMatchObject({ code: "TD-000123", sizeW: 120, sizeH: 240, note: "Vân mây", title: "" })
     const input = imageEditSchema.parse(toEditInput(image.id, values))
-    expect(input).toMatchObject({ title: null, note: null, sizeW: 120 })
+    expect(input).toMatchObject({ title: null, note: "Vân mây", sizeW: 120 })
   })
 
-  it("parses decimal commas, normalises the code and tags", () => {
+  it("parses decimal commas and normalises the code", () => {
     const values = editFormSchema.parse({
       ...toFormFields(image),
       code: " td-12 ",
       sizeW: "60,5",
       sizeH: "120",
-      tags: "vân mây,  bóng, vân mây",
     })
-    expect(values).toMatchObject({ code: "TD-12", sizeW: 60.5, tags: ["vân mây", "bóng"] })
+    expect(values).toMatchObject({ code: "TD-12", sizeW: 60.5 })
   })
 
   it("rejects half sizes and out-of-range sides with Vietnamese messages", () => {

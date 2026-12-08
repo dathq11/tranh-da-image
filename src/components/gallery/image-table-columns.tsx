@@ -18,7 +18,7 @@ export const COLUMN_LABELS: Record<TableColumnId, string> = {
   size: "Kích thước (cm)",
   orientation: "Hướng",
   stoneType: "Loại đá",
-  tags: "Tag",
+  note: "Mô tả",
   postedAt: "Ngày đăng",
   createdBy: "Người đăng",
 }
@@ -119,11 +119,13 @@ export function buildColumns(lookups: GalleryLookups, detailQuery: string): Colu
       },
     },
     {
-      id: "tags",
-      header: COLUMN_LABELS.tags,
+      id: "note",
+      header: COLUMN_LABELS.note,
       cell: ({ row }) =>
-        row.original.tags.length > 0 ? (
-          <span className="line-clamp-1 max-w-48">{row.original.tags.join(", ")}</span>
+        row.original.note ? (
+          <span className="line-clamp-1 max-w-64" title={row.original.note}>
+            {row.original.note}
+          </span>
         ) : (
           <Muted />
         ),

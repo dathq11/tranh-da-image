@@ -18,7 +18,7 @@ const MAX_TOKEN_LENGTH = 50
 // Value encoding
 // ---------------------------------------------------------------------------
 
-/** Postgres array literal with every element quoted: tags may hold spaces or commas. */
+/** Postgres array literal with every element quoted: values may hold spaces or commas. */
 export function pgArray(values: string[]): string {
   return `{${values.map((value) => `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`).join(",")}}`
 }
@@ -156,9 +156,6 @@ export function buildFilterOps(filters: GalleryFilters, { today }: { today: stri
 
   if (filters.type.length > 0) {
     ops.push({ kind: "filter", column: "stone_type", operator: "in", value: pgInList(filters.type) })
-  }
-  if (filters.tags.length > 0) {
-    ops.push({ kind: "filter", column: "tags", operator: "ov", value: pgArray(filters.tags) })
   }
   return ops
 }

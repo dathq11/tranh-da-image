@@ -8,7 +8,6 @@ import { DateFilter } from "@/components/filters/date-filter"
 import { SearchFilter } from "@/components/filters/search-filter"
 import { SizeFilter } from "@/components/filters/size-filter"
 import { StoneTypeFilter } from "@/components/filters/stone-type-filter"
-import { TagFilter } from "@/components/filters/tag-filter"
 import { useFilterFacets } from "@/components/filters/use-filter-facets"
 import type { GalleryFiltersApi } from "@/components/filters/use-gallery-filters"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
@@ -19,7 +18,7 @@ import { describeGroup } from "@/lib/filters/describe"
 import type { FilterGroup } from "@/lib/filters/schema"
 import type { GalleryLookups } from "@/types/gallery"
 
-const SECTIONS = ["colors", "size", "date", "type", "tags"] as const
+const SECTIONS = ["colors", "size", "date", "type"] as const
 type Section = (typeof SECTIONS)[number]
 
 const SECTION_LABELS: Record<Section, string> = {
@@ -27,7 +26,6 @@ const SECTION_LABELS: Record<Section, string> = {
   size: "Kích thước",
   date: "Ngày đăng",
   type: "Loại đá",
-  tags: "Tag",
 }
 
 /** Which URL filter groups each section owns, for the summary shown on collapsed sections. */
@@ -36,7 +34,6 @@ const SECTION_GROUPS: Record<Section, FilterGroup[]> = {
   size: ["size", "nosize"],
   date: ["date"],
   type: ["type"],
-  tags: ["tags"],
 }
 
 const openSectionsSchema = z.array(z.enum(SECTIONS))
@@ -56,7 +53,7 @@ type FilterPanelProps = {
  */
 export function FilterPanel({ api, lookups, onCollapse }: FilterPanelProps) {
   const { filters, setFilters, groups, clearAll, today } = api
-  const { sizePresets, tags } = useFilterFacets()
+  const { sizePresets } = useFilterFacets()
   const [open, setOpen] = useLocalStorageState("stone-gallery:filter-sections", openSectionsSchema, DEFAULT_OPEN)
   const active = new Set(groups)
   const allOpen = open.length === SECTIONS.length
@@ -76,7 +73,6 @@ export function FilterPanel({ api, lookups, onCollapse }: FilterPanelProps) {
         options={Object.entries(lookups.stoneTypes).map(([slug, name]) => ({ slug, name }))}
       />
     ),
-    tags: <TagFilter value={filters.tags} setFilters={setFilters} options={tags} />,
   }
 
   /** "Màu: Xám, Trắng" → "Xám, Trắng": the section title already says what it is. */

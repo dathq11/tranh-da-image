@@ -13,7 +13,7 @@ export const TABLE_COLUMN_IDS = [
   "size",
   "orientation",
   "stoneType",
-  "tags",
+  "note",
   "postedAt",
   "createdBy",
 ] as const
@@ -24,7 +24,10 @@ const viewPrefsSchema = z.object({
   thumbSize: z.enum(THUMB_SIZES),
   fill: z.boolean(),
   density: z.enum(["compact", "normal"]),
-  hiddenColumns: z.array(z.enum(TABLE_COLUMN_IDS)),
+  // Drop ids of columns that no longer exist (e.g. "tags") instead of resetting every preference.
+  hiddenColumns: z
+    .array(z.string())
+    .transform((ids) => ids.filter((id): id is TableColumnId => (TABLE_COLUMN_IDS as readonly string[]).includes(id))),
 })
 
 export type ViewPrefs = z.infer<typeof viewPrefsSchema>

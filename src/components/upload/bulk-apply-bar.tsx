@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { parseTags, type FieldPatch } from "@/lib/upload/review-state"
+import { type FieldPatch } from "@/lib/upload/review-state"
 import type { ColorOption } from "@/types/gallery"
 
 type BulkApplyBarProps = {
@@ -21,7 +21,7 @@ type BulkApplyBarProps = {
   onRemove: () => void
 }
 
-/** design.md §6: "Áp dụng cho N dòng: Loại đá ▾ · Màu ▾ · Tag ▾ · Ngày đăng ▾". */
+/** design.md §6: "Áp dụng cho N dòng: Loại đá ▾ · Màu ▾ · Mô tả ▾ · Ngày đăng ▾". */
 export function BulkApplyBar({ count, colors, stoneTypes, today, onApply, onClear, onRemove }: BulkApplyBarProps) {
   return (
     <div
@@ -57,8 +57,8 @@ export function BulkApplyBar({ count, colors, stoneTypes, today, onApply, onClea
       <BulkPopover label="Màu" wide>
         {(close) => <BulkColors colors={colors} onApply={(next) => (onApply({ colors: next }), close())} />}
       </BulkPopover>
-      <BulkPopover label="Tag">
-        {(close) => <BulkTags onApply={(tags) => (onApply({ tags }), close())} />}
+      <BulkPopover label="Mô tả">
+        {(close) => <BulkNote onApply={(note) => (onApply({ note }), close())} />}
       </BulkPopover>
       <BulkPopover label="Ngày đăng">
         {(close) => (
@@ -124,25 +124,26 @@ function BulkColors({ colors, onApply }: { colors: ColorOption[]; onApply: (colo
   )
 }
 
-function BulkTags({ onApply }: { onApply: (tags: string[]) => void }) {
+function BulkNote({ onApply }: { onApply: (note: string) => void }) {
   const [value, setValue] = React.useState("")
-  const tags = parseTags(value)
+  const note = value.trim()
   return (
     <form
       className="flex flex-col gap-2"
       onSubmit={(event) => {
         event.preventDefault()
-        if (tags.length > 0) onApply(tags)
+        if (note) onApply(note)
       }}
     >
       <Input
-        aria-label="Tag cho các dòng đã chọn"
-        placeholder="vân mây, bóng…"
+        aria-label="Mô tả cho các dòng đã chọn"
+        placeholder="vd Vân mây xám, mặt bóng"
+        maxLength={2000}
         value={value}
         onChange={(event) => setValue(event.target.value)}
       />
-      <Button type="submit" size="sm" disabled={tags.length === 0}>
-        Áp dụng tag
+      <Button type="submit" size="sm" disabled={!note}>
+        Áp dụng mô tả
       </Button>
     </form>
   )

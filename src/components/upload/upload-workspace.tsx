@@ -13,7 +13,7 @@ import {
   RowStatus,
   SizeField,
   StoneTypeField,
-  TagsField,
+  NoteField,
 } from "@/components/upload/row-fields"
 import { useUploadSession } from "@/components/upload/upload-session"
 import {
@@ -80,7 +80,7 @@ export function UploadWorkspace({ colors, stoneTypes }: UploadWorkspaceProps) {
       colors: <ColorField {...common} error={problems.colors} colors={colors} />,
       size: <SizeField {...common} error={problems.size} />,
       stoneType: <StoneTypeField {...common} error={problems.stoneType} stoneTypes={stoneTypes} />,
-      tags: <TagsField {...common} error={problems.tags} />,
+      note: <NoteField {...common} error={problems.note} />,
       postedAt: <DateField {...common} error={problems.postedAt} today={today} />,
       status: <RowStatus row={row} onRetry={() => batch.retry(row.key)} />,
     }
@@ -153,7 +153,7 @@ export function UploadWorkspace({ colors, stoneTypes }: UploadWorkspaceProps) {
               <TableHead>Màu</TableHead>
               <TableHead>Kích thước (R × C)</TableHead>
               <TableHead>Loại đá</TableHead>
-              <TableHead>Tag</TableHead>
+              <TableHead>Mô tả</TableHead>
               <TableHead>Ngày đăng</TableHead>
               <TableHead>Trạng thái</TableHead>
               <TableHead className="w-10">
@@ -172,7 +172,7 @@ export function UploadWorkspace({ colors, stoneTypes }: UploadWorkspaceProps) {
                   <TableCell>{f.colors}</TableCell>
                   <TableCell>{f.size}</TableCell>
                   <TableCell>{f.stoneType}</TableCell>
-                  <TableCell>{f.tags}</TableCell>
+                  <TableCell>{f.note}</TableCell>
                   <TableCell>{f.postedAt}</TableCell>
                   <TableCell className="pt-3.5">{f.status}</TableCell>
                   <TableCell>
@@ -233,8 +233,8 @@ export function UploadWorkspace({ colors, stoneTypes }: UploadWorkspaceProps) {
                 <dd>{f.size}</dd>
                 <dt className="pt-2 text-muted-foreground">Loại đá</dt>
                 <dd>{f.stoneType}</dd>
-                <dt className="pt-2 text-muted-foreground">Tag</dt>
-                <dd>{f.tags}</dd>
+                <dt className="pt-2 text-muted-foreground">Mô tả</dt>
+                <dd>{f.note}</dd>
                 <dt className="pt-2 text-muted-foreground">Ngày đăng</dt>
                 <dd>{f.postedAt}</dd>
               </dl>

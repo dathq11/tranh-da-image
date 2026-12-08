@@ -161,10 +161,6 @@ describe("buildFilterOps", () => {
     expect(build({ type: ["marble", "onyx"] })).toEqual([filter("stone_type", "in", '("marble","onyx")')])
   })
 
-  it("tags → overlaps, quoting spaces and quotes", () => {
-    expect(build({ tags: ['vân mây', 'a"b'] })).toEqual([filter("tags", "ov", '{"vân mây","a\\"b"}')])
-  })
-
   it("combines groups with AND", () => {
     const ops = build({ q: "xam", colors: ["xam"], kt: [{ w: 60, h: 120 }], d: "today" })
     expect(ops.map((op) => (op.kind === "or" ? "or" : op.column))).toEqual([

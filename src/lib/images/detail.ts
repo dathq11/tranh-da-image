@@ -14,7 +14,7 @@ import { GALLERY_COLUMNS, type GalleryImage } from "@/types/gallery"
 /** Data for `/images/[code]` (CLAUDE.md Phase 1 · 5). Runs with the user's client, so RLS applies. */
 
 const DETAIL_COLUMNS =
-  "id, code, title, storage_path, medium_path, thumb_path, blurhash, px_width, px_height, file_size, mime, size_w_cm, size_h_cm, size_raw, size_area, orientation, colors, palette_hex, stone_type, tags, note, ocr_status, ocr_confidence, posted_at, created_by, created_at, updated_at" as const
+  "id, code, title, storage_path, medium_path, thumb_path, blurhash, px_width, px_height, file_size, mime, size_w_cm, size_h_cm, size_raw, size_area, orientation, colors, palette_hex, stone_type, note, ocr_status, ocr_confidence, posted_at, created_by, created_at, updated_at" as const
 
 export type ImageDetailRow = Pick<
   Tables<"images">,
@@ -37,7 +37,6 @@ export type ImageDetailRow = Pick<
   | "colors"
   | "palette_hex"
   | "stone_type"
-  | "tags"
   | "note"
   | "ocr_status"
   | "ocr_confidence"

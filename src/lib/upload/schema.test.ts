@@ -13,7 +13,7 @@ const valid: FinalizeInput = {
   sizeH: 240,
   sizeRaw: "120x240",
   stoneType: "marble",
-  tags: ["bóng", "bóng", " vân mây "],
+  note: "  Vân mây xám, bóng  ",
   postedAt: "2026-12-07",
   ocrStatus: "done",
   ocrText: "120x240",
@@ -31,10 +31,10 @@ describe("reserveInputSchema", () => {
 })
 
 describe("finalizeInputSchema", () => {
-  it("normalises the code and dedupes tags", () => {
+  it("normalises the code and trims the description", () => {
     const parsed = finalizeInputSchema.parse(valid)
     expect(parsed.code).toBe("TD-000124")
-    expect(parsed.tags).toEqual(["bóng", "vân mây"])
+    expect(parsed.note).toBe("Vân mây xám, bóng")
   })
 
   it("requires both sides or neither", () => {

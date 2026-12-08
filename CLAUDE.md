@@ -171,17 +171,17 @@ create table profiles (
    - Infinite scroll (cursor theo `posted_at, id`), virtualized.
    - Sắp xếp: mới nhất, cũ nhất, mã A→Z, kích thước.
 3. **Bộ lọc** (xem chi tiết UI ở `design.md`):
-   - Tìm nhanh theo mã/tiêu đề/ghi chú (debounce 250ms).
+   - Tìm nhanh theo mã/tên/**mô tả** (cột `note`, debounce 250ms, mọi từ phải khớp, bỏ dấu) — ô search trên cùng FilterPanel.
    - Màu: chọn nhiều, chế độ **Có bất kỳ** (`&&`) / **Có tất cả** (`@>`).
    - Kích thước: chọn nhanh preset phổ biến (chip) + **sai số ±cm**, luôn khớp cả W×H và H×W (không có tuỳ chọn xoay). Không có ô lọc khoảng Rộng/Cao (khách không cần).
    - Ngày đăng: hôm nay, 7 ngày, 30 ngày, tuỳ chọn khoảng.
-   - Loại đá, tag.
+   - Loại đá. (Không có bộ lọc Tag: tag đã được thay bằng "Mô tả" tự do, tìm qua ô search; cột `tags` giữ lại nhưng không dùng.)
    - Mọi filter đồng bộ lên URL (`nuqs`) → copy link là ra đúng kết quả.
    - Hiển thị chip filter đang áp dụng + "Xoá tất cả" + đếm số kết quả.
 4. **Upload hàng loạt:**
    - Kéo-thả nhiều ảnh (tối đa 200/lần, ≤ 25MB/ảnh, JPG/PNG/HEIC/WebP).
    - Với mỗi ảnh, chạy song song (giới hạn 3 worker): trích màu → OCR → parse kích thước → điền gợi ý.
-   - Bảng review: mỗi dòng 1 ảnh, sửa được Mã/Màu/Kích thước/Loại/Tag/Ngày đăng. Ô do máy gợi ý chỉ được điền sẵn (không badge, không %).
+   - Bảng review: mỗi dòng 1 ảnh, sửa được Mã/Màu/Kích thước/Loại/Mô tả/Ngày đăng. Ô do máy gợi ý chỉ được điền sẵn (không badge, không %).
    - "Áp dụng cho các dòng đã chọn" (vd cùng loại đá, cùng ngày).
    - Lưu: upload ảnh gốc → server tạo thumb/medium bằng sharp → insert DB. Có progress theo từng ảnh, retry khi lỗi.
 5. **Chi tiết ảnh:** xem lớn (zoom), sửa thông tin, tải ảnh gốc, copy ảnh vào clipboard, "Ảnh tương tự" (cùng màu + kích thước gần).

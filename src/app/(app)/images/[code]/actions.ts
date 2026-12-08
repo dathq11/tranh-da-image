@@ -40,7 +40,6 @@ export async function updateImage(input: unknown): Promise<UpdateImageResult> {
       size_w_cm: data.sizeW,
       size_h_cm: data.sizeH,
       stone_type: data.stoneType,
-      tags: data.tags,
       note: data.note,
       posted_at: data.postedAt,
     })

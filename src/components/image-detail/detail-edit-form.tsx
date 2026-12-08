@@ -112,19 +112,14 @@ export function DetailEditForm({
           />
           <FieldError errors={[errors.stoneType]} />
         </Field>
-        <Field data-invalid={Boolean(errors.tags)}>
-          <FieldLabel htmlFor="edit-tags">Tag</FieldLabel>
-          <Input id="edit-tags" placeholder="vân mây, bóng…" {...form.register("tags")} />
-          <FieldError errors={[errors.tags]} />
-        </Field>
         <Field data-invalid={Boolean(errors.postedAt)}>
           <FieldLabel htmlFor="edit-posted">Ngày đăng</FieldLabel>
           <Input id="edit-posted" type="date" max={today} className="tabular" aria-invalid={Boolean(errors.postedAt)} {...form.register("postedAt")} />
           <FieldError errors={[errors.postedAt]} />
         </Field>
         <Field data-invalid={Boolean(errors.note)}>
-          <FieldLabel htmlFor="edit-note">Ghi chú nội bộ</FieldLabel>
-          <Textarea id="edit-note" rows={3} {...form.register("note")} />
+          <FieldLabel htmlFor="edit-note">Mô tả</FieldLabel>
+          <Textarea id="edit-note" rows={3} placeholder="vd Vân mây xám, mặt bóng, hợp phòng khách" {...form.register("note")} />
           <FieldError errors={[errors.note]} />
         </Field>
         <div className="flex justify-end gap-2">

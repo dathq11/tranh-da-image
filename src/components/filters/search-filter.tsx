@@ -9,7 +9,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 const DEBOUNCE_MS = 250
 
 /**
- * Quick search by code / title / note. Typing is kept in a local draft and pushed to
+ * Quick search by code / name (title) / description (note): every word must match, accents ignored. Typing is kept in a local draft and pushed to
  * the URL after 250 ms (CLAUDE.md Phase 1 · 3), so each keystroke doesn't refetch.
  */
 export function SearchFilter({ value, setFilters }: { value: string; setFilters: SetFilters }) {
@@ -48,8 +48,8 @@ export function SearchFilter({ value, setFilters }: { value: string; setFilters:
       <InputGroupInput
         type="search"
         enterKeyHint="search"
-        aria-label="Tìm theo mã, tên hoặc ghi chú"
-        placeholder="Mã, tên, ghi chú…"
+        aria-label="Tìm theo mã, tên hoặc mô tả"
+        placeholder="Mã, tên, mô tả…"
         value={draft}
         // Our own clear button replaces the browser's search cancel ✕.
         className="[&::-webkit-search-cancel-button]:appearance-none"

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 
 import type { AnalysisResult } from "@/lib/upload/analyze-image"
 import {
-  parseTags,
   reviewReducer,
   rowProblems,
   savableRows,
@@ -103,9 +102,5 @@ describe("validation helpers", () => {
   it("builds the finalize payload", () => {
     const input = toFinalizeInput(setup()[0]!)
     expect(input).toMatchObject({ imageId: reservation(1).imageId, sizeW: 336, ocrStatus: "done", ocrConfidence: 0.93 })
-  })
-
-  it("parses comma separated tags", () => {
-    expect(parseTags("vân mây, bóng ,  vân  mây;;")).toEqual(["vân mây", "bóng"])
   })
 })

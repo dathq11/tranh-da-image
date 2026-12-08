@@ -7,7 +7,6 @@ import { MAX_SIDE_CM, MIN_SIDE_CM } from "@/lib/ocr/parse-size"
 /** Shared by the upload form and its Server Actions (validated again on the server). */
 
 export const OCR_STATUSES = ["pending", "done", "failed", "skipped"] as const
-export const MAX_TAGS = 20
 const SLUG = /^[a-z0-9-]{1,40}$/
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -52,10 +51,14 @@ export const codeSchema = z
   .refine(isValidCode, "Mã chỉ gồm chữ in hoa, số và dấu gạch (2–32 ký tự)")
 export const colorsSchema = z.array(z.string().regex(SLUG)).max(13)
 export const stoneTypeSchema = z.string().regex(SLUG).nullable()
-export const tagsSchema = z
-  .array(z.string().trim().min(1).max(40))
-  .max(MAX_TAGS)
-  .transform((tags) => [...new Set(tags)])
+/** "Mô tả": free text searchable from the library; blank becomes null. */
+export const NOTE_MAX = 2000
+export const noteSchema = z
+  .string()
+  .trim()
+  .max(NOTE_MAX, `Tối đa ${NOTE_MAX} ký tự`)
+  .transform((v) => (v === "" ? null : v))
+  .nullable()
 export const isoDaySchema = z.string().regex(ISO_DAY)
 export const uuidSchema = z.string().regex(UUID)
 const side = sideSchema
@@ -69,7 +72,7 @@ export const imageFieldsSchema = z
     sizeH: side.nullable(),
     sizeRaw: z.string().max(120).nullable(),
     stoneType: stoneTypeSchema,
-    tags: tagsSchema,
+    note: noteSchema,
     postedAt: isoDaySchema,
     ocrStatus: z.enum(OCR_STATUSES),
     ocrText: z.string().max(4000).nullable(),

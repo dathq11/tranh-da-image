@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/command"
 import { Kbd } from "@/components/ui/kbd"
 
-const PLACEHOLDER = "Tìm theo mã, tên hoặc ghi chú…"
+const PLACEHOLDER = "Tìm theo mã, tên hoặc mô tả…"
 
 /**
  * ⌘K / Ctrl+K command palette. Wide fake input on ≥ md, icon button on phones.
@@ -69,7 +69,7 @@ export function SearchCommand() {
         open={open}
         onOpenChange={setOpen}
         title="Tìm kiếm"
-        description="Tìm ảnh theo mã, tên hoặc ghi chú, hoặc chuyển nhanh tới một trang"
+        description="Tìm ảnh theo mã, tên hoặc mô tả, hoặc chuyển nhanh tới một trang"
       >
         <CommandInput
           placeholder={PLACEHOLDER}

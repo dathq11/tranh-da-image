@@ -19,7 +19,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Progress } from "@/components/ui/progress"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { normalizeCode } from "@/lib/code/generate-code"
-import { parseTags, type FieldPatch, type ReviewRow } from "@/lib/upload/review-state"
+import { type FieldPatch, type ReviewRow } from "@/lib/upload/review-state"
 import type { ColorOption } from "@/types/gallery"
 
 /** Editors for one review row, shared by the desktop table and the mobile cards. */
@@ -241,20 +241,21 @@ export function StoneTypeField({
   )
 }
 
-export function TagsField({ row, onEdit, disabled, error }: FieldProps) {
-  const [draft, setDraft] = useDraft(row.tags.join(", "))
+export function NoteField({ row, onEdit, disabled, error }: FieldProps) {
+  const [draft, setDraft] = useDraft(row.note)
   return (
-    <div className="flex min-w-36 flex-col gap-1">
+    <div className="flex min-w-44 flex-col gap-1">
       <Input
-        aria-label={`Tag – ${row.fileName}`}
-        placeholder="vân mây, bóng…"
+        aria-label={`Mô tả – ${row.fileName}`}
+        placeholder="vd Vân mây xám, mặt bóng"
         value={draft}
+        maxLength={2000}
         disabled={disabled}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={() => {
-          const tags = parseTags(draft)
-          setDraft(tags.join(", "))
-          if (tags.join("\n") !== row.tags.join("\n")) onEdit({ tags })
+          const note = draft.trim()
+          setDraft(note)
+          if (note !== row.note) onEdit({ note })
         }}
         onKeyDown={commitOnEnter}
         className="h-9"
