@@ -28,7 +28,7 @@ export function NoResults({ api, labels }: { api: GalleryFiltersApi; labels: Fil
       {groups.length > 0 && (
         <EmptyContent className="flex-row flex-wrap justify-center">
           {sizeActive && filters.tol < 10 && (
-            <Button variant="outline" onClick={() => setFilters({ tol: 10, rot: null })}>
+            <Button variant="outline" onClick={() => setFilters({ tol: 10 })}>
               Nới sai số kích thước lên ±10cm
             </Button>
           )}

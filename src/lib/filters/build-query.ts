@@ -85,7 +85,8 @@ function allOf(conditions: Condition[]): string {
 }
 
 /**
- * rule.md §6: `(w ∈ W±t ∧ h ∈ H±t) ∨ (w ∈ H±t ∧ h ∈ W±t)` when rotation is allowed.
+ * rule.md §6: `(w ∈ W±t ∧ h ∈ H±t) ∨ (w ∈ H±t ∧ h ∈ W±t)`. The library always matches both
+ * orientations (a slab can hang either way); `rotate: false` is kept for exact checks.
  * Several presets are alternatives, so they share one `or`.
  */
 export function sizeTargetsExpr(targets: SizeTarget[], tolerance: number, rotate: boolean): string | null {
@@ -145,7 +146,7 @@ export function buildFilterOps(filters: GalleryFilters, { today }: { today: stri
   }
   if (filters.nocolor) ops.push({ kind: "filter", column: "colors", operator: "eq", value: "{}" })
 
-  const targets = sizeTargetsExpr(filters.kt, filters.tol, filters.rot)
+  const targets = sizeTargetsExpr(filters.kt, filters.tol, true)
   if (targets) ops.push({ kind: "or", expr: targets })
   if (filters.nosize) ops.push({ kind: "or", expr: "size_w_cm.is.null,size_h_cm.is.null" })
 

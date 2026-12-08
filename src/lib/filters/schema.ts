@@ -92,7 +92,6 @@ export const filterParsers = {
   cm: parseAsStringLiteral(COLOR_MODES).withDefault("any"),
   kt: parseAsArrayOf(sizeTargetParser).withDefault([]),
   tol: parseAsNumberLiteral(TOLERANCES).withDefault(0),
-  rot: parseAsBoolean.withDefault(true),
   o: parseAsStringLiteral(ORIENTATIONS),
   d: parseAsStringLiteral(DATE_PRESETS),
   from: isoDayParser,
@@ -109,7 +108,6 @@ export type GalleryFilters = {
   cm: ColorMode
   kt: SizeTarget[]
   tol: Tolerance
-  rot: boolean
   o: Orientation | null
   d: DatePreset | null
   from: string | null
@@ -126,7 +124,6 @@ export const EMPTY_FILTERS: GalleryFilters = {
   cm: "any",
   kt: [],
   tol: 0,
-  rot: true,
   o: null,
   d: null,
   from: null,
@@ -141,7 +138,7 @@ export const EMPTY_FILTERS: GalleryFilters = {
 export const FILTER_GROUPS = ["q", "colors", "size", "o", "date", "type", "tags", "nosize", "nocolor"] as const
 export type FilterGroup = (typeof FILTER_GROUPS)[number]
 
-/** URL keys reset when a group is removed. Modifiers (cm, tol, rot) only matter with their group. */
+/** URL keys reset when a group is removed. Modifiers (cm, tol) only matter with their group. */
 export const GROUP_KEYS: Record<FilterGroup, (keyof GalleryFilters)[]> = {
   q: ["q"],
   colors: ["colors", "cm"],

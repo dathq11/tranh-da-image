@@ -131,9 +131,9 @@ Thứ tự theo tần suất dùng (từ trên xuống). Gọn là chính:
    - Có swatch "Đa sắc/Vân mây".
 2. **Kích thước**
    - Chip preset nhỏ (lấy từ 8 kích thước xuất hiện nhiều nhất trong DB, kèm số lượng): `60×120 (84)` `120×240 (52)` …
-   - Không lọc theo khoảng Rộng/Cao (đã bỏ theo yêu cầu khách). Khi đã chọn ít nhất 1 chip mới hiện thêm:
+   - Không lọc theo khoảng Rộng/Cao (đã bỏ theo yêu cầu khách). Khi đã chọn ít nhất 1 chip mới hiện thêm sai số:
    - Sai số: segmented `Chính xác | ±2 | ±5 | ±10` cm.
-   - Checkbox "Tính cả khi xoay (W×H ↔ H×W)" — mặc định bật.
+   - Luôn tìm cả 2 chiều (chọn 297×196 ra cả ảnh ghi 196×297), không có ô tuỳ chọn xoay.
 3. **Hướng:** segmented `Tất cả | Ngang | Dọc | Vuông` (icon hình chữ nhật minh hoạ).
 4. **Ngày đăng:** chip `Hôm nay` `7 ngày` `30 ngày` `Năm nay` + date range picker (định dạng dd/MM/yyyy).
 5. **Loại đá:** checkbox list có ô tìm nếu > 8 mục.

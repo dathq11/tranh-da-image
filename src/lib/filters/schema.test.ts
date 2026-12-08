@@ -43,8 +43,7 @@ describe("URL parsers", () => {
     expect(filterParsers.tol.parse("3")).toBeNull()
   })
 
-  it("defaults: rotation on, tolerance exact, any color", () => {
-    expect(filterParsers.rot.defaultValue).toBe(true)
+  it("defaults: tolerance exact, any color", () => {
     expect(filterParsers.tol.defaultValue).toBe(0)
     expect(filterParsers.cm.defaultValue).toBe("any")
   })
@@ -53,7 +52,7 @@ describe("URL parsers", () => {
 describe("filter groups", () => {
   it("counts only groups that change results", () => {
     expect(activeGroups(EMPTY_FILTERS)).toEqual([])
-    expect(activeGroups({ ...EMPTY_FILTERS, cm: "all", tol: 5, rot: false })).toEqual([])
+    expect(activeGroups({ ...EMPTY_FILTERS, cm: "all", tol: 5 })).toEqual([])
     expect(
       activeGroups({ ...EMPTY_FILTERS, q: "td", colors: ["xam"], kt: [{ w: 60, h: 120 }], d: "7d", nosize: true })
     ).toEqual(["q", "colors", "size", "date", "nosize"])
@@ -64,9 +63,9 @@ describe("filter groups", () => {
     expect(clearGroupPatch("size")).toEqual({ kt: null, tol: null })
   })
 
-  it("clear all keeps sort and rotation out of the patch", () => {
+  it("clear all keeps sort out of the patch", () => {
     const patch = clearAllPatch()
-    expect(patch).not.toHaveProperty("rot")
+    expect(patch).not.toHaveProperty("sort")
     expect(Object.keys(patch)).toContain("tags")
   })
 })
