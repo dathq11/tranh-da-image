@@ -213,7 +213,6 @@ Component tự tạo: `ColorSwatch`, `ColorSwatchPicker`, `SizeRangeFilter`, `Im
 |---|---|
 | Placeholder tìm kiếm | Tìm theo mã, tên hoặc ghi chú… |
 | Badge gợi ý | ✦ Tự động |
-| OCR thất bại | Không đọc được kích thước — nhập tay giúp mình nhé |
 | Lưu xong | Đã lưu 12 ảnh |
 | Trùng mã | Mã này đã tồn tại |
 | Ảnh có thể trùng | Ảnh này trông giống TD-000098. Vẫn lưu? |

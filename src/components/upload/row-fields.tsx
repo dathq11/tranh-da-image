@@ -140,7 +140,6 @@ function parseCm(value: string): number | null {
 export function SizeField({ row, onEdit, disabled, error }: FieldProps) {
   const [w, setW] = useDraft(row.sizeW?.toString() ?? "")
   const [h, setH] = useDraft(row.sizeH?.toString() ?? "")
-  const readFailed = row.analyzed && row.decoded && row.ocrStatus !== "pending" && row.candidates.length === 0
 
   function commit() {
     const nextW = parseCm(w)
@@ -210,9 +209,6 @@ export function SizeField({ row, onEdit, disabled, error }: FieldProps) {
       <div className="flex flex-wrap items-center gap-1">
         {row.auto.size && <AutoBadge confidence={row.sizeConfidence} />}
       </div>
-      {readFailed && row.sizeW === null && !error && (
-        <p className="max-w-56 text-xs text-muted-foreground">Không đọc được kích thước — nhập tay giúp mình nhé</p>
-      )}
       <FieldError message={error} />
     </div>
   )
