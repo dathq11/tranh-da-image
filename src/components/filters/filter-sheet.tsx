@@ -59,9 +59,9 @@ function SheetBody({ api, lookups, total }: FilterSheetProps) {
         <FilterPanel api={api} draft={draft} lookups={lookups} />
       </div>
       <SheetFooter className="flex-row gap-2 border-t pb-safe">
-        {(draft.groups.length > 0 || api.groups.length > 0) && (
-          <Button variant="ghost" size="lg" onClick={draft.clearAll}>
-            Xoá tất cả
+        {draft.canReset && (
+          <Button variant="ghost" size="lg" onClick={draft.reset}>
+            Làm mới
           </Button>
         )}
         <SheetClose render={<Button size="lg" className="flex-1" />} onClick={draft.apply}>

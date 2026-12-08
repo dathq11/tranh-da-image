@@ -15,7 +15,8 @@ export type FilterDraft = ReturnType<typeof useFilterDraft>
 
 /**
  * Filters picked in the panel are a draft: the library only changes when the user presses
- * "Xem kết quả" (`apply`). Changes made elsewhere (chip ✕, "Xoá lọc", search box) still
+ * "Xem kết quả" (`apply`); "Làm mới" (`reset`) only clears the draft. Changes made elsewhere
+ * (chip ✕, toolbar "Xoá tất cả", search box) still
  * flow into the draft, key by key, without wiping what the user is still picking.
  */
 export function useFilterDraft(api: GalleryFiltersApi) {
@@ -44,7 +45,7 @@ export function useFilterDraft(api: GalleryFiltersApi) {
 
   const dirty = KEYS.some((key) => !same(draft[key], applied[key]))
 
-  const { setFilters: setApplied, clearAll: clearApplied } = api
+  const { setFilters: setApplied } = api
   const apply = React.useCallback(() => {
     const patch: Partial<Record<keyof GalleryFilters, unknown>> = {}
     for (const key of KEYS) {
@@ -54,13 +55,8 @@ export function useFilterDraft(api: GalleryFiltersApi) {
     if (Object.keys(patch).length > 0) setApplied(patch as Parameters<SetFilters>[0])
   }, [setApplied, draft, applied])
 
-  const discard = React.useCallback(() => setDraft(applied), [applied])
-
-  /** "Xoá lọc / Xoá tất cả" acts at once: clears both the library and the draft. */
-  const clearAll = React.useCallback(() => {
-    setDraft(EMPTY_FILTERS)
-    clearApplied()
-  }, [clearApplied])
+  /** "Làm mới": unpick everything in the panel; the library changes once "Xem kết quả" is pressed. */
+  const reset = React.useCallback(() => setDraft((current) => ({ ...EMPTY_FILTERS, q: current.q })), [])
 
   const filterOps = React.useMemo(() => buildFilterOps(draft, { today: api.today }), [draft, api.today])
   const count = useDraftCount(filterOps, dirty)
@@ -72,8 +68,9 @@ export function useFilterDraft(api: GalleryFiltersApi) {
     today: api.today,
     dirty,
     apply,
-    discard,
-    clearAll,
+    reset,
+    /** Something in the panel (not the live search) that "Làm mới" would clear. */
+    canReset: KEYS.some((key) => key !== "q" && !same(draft[key], EMPTY_FILTERS[key])),
     /** Matching images for the draft; null while counting or when nothing changed. */
     count: dirty ? count : null,
   }

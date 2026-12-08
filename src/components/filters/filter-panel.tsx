@@ -55,7 +55,7 @@ type FilterPanelProps = {
  * fold/unfold every group at once or hide the panel.
  */
 export function FilterPanel({ api, draft, lookups, onCollapse }: FilterPanelProps) {
-  const { filters, setFilters, groups, clearAll, today } = draft
+  const { filters, setFilters, groups, today } = draft
   const { sizePresets } = useFilterFacets()
   const [open, setOpen] = useLocalStorageState("stone-gallery:filter-sections", openSectionsSchema, DEFAULT_OPEN)
   const active = new Set(groups)
@@ -114,11 +114,6 @@ export function FilterPanel({ api, draft, lookups, onCollapse }: FilterPanelProp
               Bộ lọc
               {groups.length > 0 && <span className="ml-1 font-normal text-muted-foreground tabular">({groups.length})</span>}
             </h2>
-            {groups.length > 0 && (
-              <Button variant="ghost" size="xs" onClick={clearAll} className="text-muted-foreground">
-                Xoá lọc
-              </Button>
-            )}
             {toggleAll}
             <Tooltip>
               <TooltipTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Ẩn bộ lọc" onClick={onCollapse} />}>

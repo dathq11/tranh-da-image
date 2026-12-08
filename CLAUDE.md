@@ -176,7 +176,7 @@ create table profiles (
    - Kích thước: 2 chế độ **Chính xác** (chỉ chip preset phổ biến) và **Trong khoảng** (Rộng từ–đến, Cao từ–đến, bỏ trống = không giới hạn). Luôn khớp cả W×H và H×W (không có tuỳ chọn xoay). Không có sai số ±cm (đã bỏ).
    - Ngày đăng: hôm nay, 7 ngày, 30 ngày, tuỳ chọn khoảng.
    - Loại đá. (Không có bộ lọc Tag: tag đã được thay bằng "Mô tả" tự do, tìm qua ô search; cột `tags` giữ lại nhưng không dùng.)
-   - Chọn trong panel là **bản nháp**: chỉ áp dụng khi bấm **"Xem N kết quả"** (N đếm trước cho bản nháp); "Huỷ"/đóng sheet thì bỏ bản nháp. Ô search vẫn lọc ngay khi gõ. Chip ✕ và "Xoá lọc/Xoá tất cả" áp dụng ngay.
+   - Chọn trong panel là **bản nháp**: chỉ áp dụng khi bấm **"Xem N kết quả"** (N đếm trước cho bản nháp); "Làm mới" chỉ bỏ chọn trong panel (bấm "Xem kết quả" mới áp dụng); đóng sheet bằng ✕ thì bỏ bản nháp. Ô search vẫn lọc ngay khi gõ. Chip ✕ và "Xoá tất cả" trên thanh chip (ngoài panel) áp dụng ngay.
    - Mọi filter đồng bộ lên URL (`nuqs`) → copy link là ra đúng kết quả.
    - Hiển thị chip filter đang áp dụng + "Xoá tất cả" + đếm số kết quả.
 4. **Upload hàng loạt:**

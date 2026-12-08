@@ -20,8 +20,8 @@ type FilterSidebarProps = {
 }
 
 /**
- * ≥ lg: the panel with a sticky "Huỷ · Xem N kết quả" bar that appears once something is
- * picked. The library only changes when it is pressed.
+ * ≥ lg: the panel with a sticky "Làm mới · Xem N kết quả" bar, shown while something is
+ * picked or changed. The library only changes when "Xem N kết quả" is pressed.
  */
 export function FilterSidebar({ api, lookups, onCollapse }: FilterSidebarProps) {
   const draft = useFilterDraft(api)
@@ -30,12 +30,12 @@ export function FilterSidebar({ api, lookups, onCollapse }: FilterSidebarProps) 
       <div className="px-4 py-3">
         <FilterPanel api={api} draft={draft} lookups={lookups} onCollapse={onCollapse} />
       </div>
-      {draft.dirty && (
+      {(draft.dirty || draft.canReset) && (
         <div className="sticky bottom-0 flex gap-2 border-t bg-surface px-4 py-3">
-          <Button variant="ghost" onClick={draft.discard}>
-            Huỷ
+          <Button variant="ghost" onClick={draft.reset} disabled={!draft.canReset}>
+            Làm mới
           </Button>
-          <Button className="flex-1" onClick={draft.apply}>
+          <Button className="flex-1" onClick={draft.apply} disabled={!draft.dirty}>
             {applyLabel(draft, null)}
           </Button>
         </div>
