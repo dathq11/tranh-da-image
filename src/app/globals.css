@@ -162,6 +162,9 @@
   html {
     @apply font-sans;
     -webkit-tap-highlight-color: transparent;
+    /* No double-tap zoom: tapping a colour or checkbox twice quickly made iOS zoom the page and
+       push the edit sheet off-screen. Pinch zoom still works. */
+    touch-action: manipulation;
   }
   body {
     @apply bg-background text-foreground antialiased;

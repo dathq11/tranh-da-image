@@ -228,7 +228,8 @@ Component tự tạo: `ColorSwatch`, `ColorSwatchPicker`, `SizeRangeFilter`, `Im
 - Contrast chữ ≥ 4.5:1; focus ring 2px `--primary` offset 2px trên mọi phần tử tương tác.
 - Swatch màu luôn có **tên màu** (label/tooltip), không truyền đạt thông tin chỉ bằng màu.
 - Toàn bộ thao tác chọn, lọc, Quick View dùng được bằng bàn phím. `alt` ảnh = `"{mã} – {màu} – {kích thước}"`.
-- Touch target ≥ 40px trên trang chia sẻ mobile.
+- Touch target ≥ 44px trên màn cảm ứng (`pointer: coarse`), mọi trang. Checkbox hiện 20px, vùng chạm 48px.
+- Tắt phóng to khi chạm 2 lần (`touch-action: manipulation`) để chạm nhanh vào checkbox/màu không làm iOS zoom trang; vẫn cho phép pinch-zoom.
 
 ## 12. Microcopy (tiếng Việt)
 
