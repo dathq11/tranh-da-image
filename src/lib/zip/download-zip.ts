@@ -1,6 +1,7 @@
 import { downloadZip } from "client-zip"
 
 import type { SelectedImage } from "@/lib/selection/selection"
+import { isWebpName, jpgName, responseToJpeg } from "@/lib/zip/to-jpeg"
 import { SIGN_BATCH_MAX, signedFilesResponseSchema, type SignedFile, type ZipVariant } from "@/lib/zip/signed-files"
 
 /**
@@ -94,6 +95,19 @@ export async function writeImagesZip(items: readonly SelectedImage[], target: Zi
         if (!response.ok || !response.body) {
           skipped.push(file.code)
           continue
+        }
+        // WebP becomes JPG so the files open everywhere (Zalo, Word, older phones).
+        if (isWebpName(file.name)) {
+          try {
+            const jpeg = await responseToJpeg(response)
+            saved++
+            yield { name: jpgName(file.name), input: jpeg, lastModified: new Date() }
+            continue
+          } catch {
+            // The body is already consumed, so report the photo as skipped.
+            skipped.push(file.code)
+            continue
+          }
         }
         saved++
         yield { name: file.name, input: response, lastModified: new Date() }

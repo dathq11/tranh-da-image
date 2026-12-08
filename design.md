@@ -187,6 +187,7 @@ Không có bộ lọc Hướng (đã bỏ); hướng Ngang/Dọc/Vuông vẫn hi
 
 ## 8. SelectionBar & chia sẻ
 
+- **Tải ZIP luôn ra file `.jpg`** (hoặc `.png` nếu ảnh gốc là PNG): bản nhẹ 1600px và ảnh gốc WebP được đổi sang JPG ngay khi nén ZIP để mở được trên Zalo/Word/điện thoại cũ.
 - Thanh nổi dính đáy, giữa, `--surface` + shadow, xuất hiện bằng slide-up 200ms khi có ≥ 1 ảnh được chọn.
 - Nội dung: `5 ảnh đã chọn` · **Tải ZIP** · **Tạo link chia sẻ** · Copy ảnh (chỉ khi 1 ảnh) · Sửa hàng loạt · ✕ Bỏ chọn.
 - **Dialog Tạo link:** tiêu đề (gợi ý "Mẫu đá gửi anh/chị …"), hạn dùng (7 / 30 ngày / Không hết hạn), cho phép tải ảnh (toggle). Sau khi tạo: ô link + nút **Copy** lớn, toast "Đã copy link — dán vào Zalo để gửi khách".
