@@ -27,7 +27,7 @@ const analysis: AnalysisResult = {
   ],
   ocrStatus: "done",
   ocrText: "Cao 268. Rông 336",
-  ocrConfidence: 93,
+  ocrConfidence: 0.93,
   decoded: true,
 }
 
@@ -102,7 +102,7 @@ describe("validation helpers", () => {
 
   it("builds the finalize payload", () => {
     const input = toFinalizeInput(setup()[0]!)
-    expect(input).toMatchObject({ imageId: reservation(1).imageId, sizeW: 336, ocrStatus: "done", ocrConfidence: 93 })
+    expect(input).toMatchObject({ imageId: reservation(1).imageId, sizeW: 336, ocrStatus: "done", ocrConfidence: 0.93 })
   })
 
   it("parses comma separated tags", () => {

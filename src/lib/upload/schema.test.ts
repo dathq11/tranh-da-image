@@ -17,7 +17,7 @@ const valid: FinalizeInput = {
   postedAt: "2026-12-07",
   ocrStatus: "done",
   ocrText: "120x240",
-  ocrConfidence: 88,
+  ocrConfidence: 0.88,
 }
 
 describe("reserveInputSchema", () => {

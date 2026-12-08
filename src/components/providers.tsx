@@ -19,12 +19,12 @@ function makeQueryClient() {
   })
 }
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({ children, nonce }: { children: React.ReactNode; nonce?: string }) {
   // One client per browser session; useState keeps it stable across re-renders.
   const [queryClient] = React.useState(makeQueryClient)
 
   return (
-    <ThemeProvider>
+    <ThemeProvider nonce={nonce}>
       <QueryClientProvider client={queryClient}>
         <NuqsAdapter>
           <TooltipProvider delay={300}>

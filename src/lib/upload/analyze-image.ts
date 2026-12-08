@@ -114,7 +114,8 @@ async function runAnalysis(file: Blob, standardColors: StandardColor[]): Promise
           candidates,
           ocrStatus: "done",
           ocrText: candidates.map((c) => c.raw).join("\n").slice(0, OCR_TEXT_LIMIT),
-          ocrConfidence: Math.round(candidates[0]!.confidence * 100),
+          // 0–1, as stored in images.ocr_confidence (check constraint).
+          ocrConfidence: Math.round(candidates[0]!.confidence * 100) / 100,
         }
       }
     }

@@ -10,14 +10,22 @@ export function isPublicPath(pathname: string): boolean {
   )
 }
 
+const INTERNAL_ORIGIN = "http://internal.invalid"
+
 /**
  * Sanitises a post-login redirect target so it can only point inside this app
- * (prevents open redirects such as `?next=//evil.com`).
+ * (prevents open redirects such as `?next=//evil.com` or `/\t/evil.com`, which
+ * browsers read as `//evil.com` because they drop tabs and newlines from URLs).
  */
 export function safeNextPath(next: string | null | undefined): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) {
+  if (!next || !next.startsWith("/") || /[\u0000-\u001f\u007f\\]/.test(next)) return HOME_PATH
+  let url: URL
+  try {
+    url = new URL(next, INTERNAL_ORIGIN)
+  } catch {
     return HOME_PATH
   }
-  if (isPublicPath(next)) return HOME_PATH
-  return next
+  if (url.origin !== INTERNAL_ORIGIN || next.startsWith("//")) return HOME_PATH
+  if (isPublicPath(url.pathname)) return HOME_PATH
+  return `${url.pathname}${url.search}${url.hash}`
 }

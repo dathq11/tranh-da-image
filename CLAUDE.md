@@ -206,7 +206,7 @@ create table profiles (
 - Chuẩn hoá về cm. Bỏ số nằm ngoài khoảng hợp lý 5–500 cm.
 - Nhiều ứng viên → chọn cặp có confidence cao nhất (confidence **theo từng dòng** của Tesseract × trọng số mẫu), trả về tất cả để user chọn.
 - Tesseract (`lib/ocr/tesseract.ts`): `eng`, LSTM, PSM 11 (sparse text), 3 worker. **Không dùng whitelist** vì cần đọc chữ `Cao/Rộng`. Tiền xử lý (`lib/ocr/preprocess.ts`, chạy trong Web Worker) theo lượt, dừng khi tìm được kích thước: (1) cả ảnh ≤1600px grayscale + giãn tương phản → (2) 40% phía dưới scale 2x → (3) 40% phía dưới, chỉ giữ chữ trắng (đảo màu).
-- Tài nguyên Tesseract (worker, WASM core, `eng` traineddata) tải từ `cdn.jsdelivr.net` đúng phiên bản đã cài — CSP trong `next.config.ts` đã cho phép host này và `'wasm-unsafe-eval'`.
+- Tài nguyên Tesseract (worker, WASM core, `eng` traineddata) tải từ `cdn.jsdelivr.net` đúng phiên bản đã cài — CSP (tạo theo từng request kèm nonce trong `src/proxy.ts` → `src/lib/security/csp.ts`) đã cho phép host này và `'wasm-unsafe-eval'`.
 
 **Phân tích màu** (`lib/color/`):
 - Thu nhỏ ảnh về ~150px, bỏ pixel gần trắng/đen tuyệt đối ở viền (nền/khung), k-means k=5.

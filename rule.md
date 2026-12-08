@@ -79,7 +79,7 @@
 - Mọi Server Action kiểm tra session + role trước khi thao tác.
 - Token link chia sẻ: `crypto.randomBytes(16)` → base64url. Không dùng ID tuần tự trong URL công khai.
 - Không log URL đã ký, token, hay key ra console/production log.
-- Header bảo mật trong `next.config`: CSP cơ bản, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`.
+- Header bảo mật: CSP theo từng request với nonce (`src/proxy.ts`, `src/lib/security/csp.ts`, không `'unsafe-inline'` cho script); `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin` trong `next.config`.
 - Trang `/s/[token]` có `noindex`.
 
 ## 9. Hiệu năng

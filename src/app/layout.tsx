@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next"
 import { Be_Vietnam_Pro, Geist_Mono } from "next/font/google"
+import { headers } from "next/headers"
 
 import "./globals.css"
 import { Providers } from "@/components/providers"
+import { NONCE_HEADER } from "@/lib/security/csp"
 import { cn } from "@/lib/utils"
 
 const fontSans = Be_Vietnam_Pro({
@@ -38,11 +40,14 @@ export const viewport: Viewport = {
   ],
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  // Per-request CSP nonce (src/proxy.ts) for the theme script; this makes every page dynamic,
+  // which they already are (session check).
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined
   return (
     <html
       lang="vi"
@@ -50,7 +55,7 @@ export default function RootLayout({
       className={cn("antialiased", fontSans.variable, fontMono.variable)}
     >
       <body className="min-h-dvh">
-        <Providers>{children}</Providers>
+        <Providers nonce={nonce}>{children}</Providers>
       </body>
     </html>
   )

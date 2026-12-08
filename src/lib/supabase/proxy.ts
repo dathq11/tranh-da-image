@@ -3,14 +3,31 @@ import { NextResponse, type NextRequest } from "next/server"
 
 import { HOME_PATH, LOGIN_PATH, isPublicPath } from "@/lib/auth/routes"
 import { getPublicEnv } from "@/lib/env"
+import { NONCE_HEADER } from "@/lib/security/csp"
 import type { Database } from "@/types/database"
+
+type Security = { csp: string; nonce: string }
+
+/**
+ * Passes the request on with the CSP + nonce headers (Next.js reads the nonce from the request's
+ * CSP header while rendering) and sends the same CSP to the browser. Cookies set on `request`
+ * travel in its cookie header, so they are forwarded too.
+ */
+function forward(request: NextRequest, { csp, nonce }: Security) {
+  const headers = new Headers(request.headers)
+  headers.set(NONCE_HEADER, nonce)
+  headers.set("Content-Security-Policy", csp)
+  const response = NextResponse.next({ request: { headers } })
+  response.headers.set("Content-Security-Policy", csp)
+  return response
+}
 
 /**
  * Refreshes the Supabase session cookie on every request and guards private routes.
  * Called from src/proxy.ts.
  */
-export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({ request })
+export async function updateSession(request: NextRequest, security: Security) {
+  let response = forward(request, security)
   const env = getPublicEnv()
 
   const supabase = createServerClient<Database>(
@@ -25,7 +42,7 @@ export async function updateSession(request: NextRequest) {
           for (const { name, value } of cookiesToSet) {
             request.cookies.set(name, value)
           }
-          response = NextResponse.next({ request })
+          response = forward(request, security)
           for (const { name, value, options } of cookiesToSet) {
             response.cookies.set(name, value, options)
           }

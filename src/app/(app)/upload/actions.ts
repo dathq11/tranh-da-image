@@ -189,8 +189,14 @@ export async function finalizeUpload(input: unknown): Promise<FinalizeResult> {
 }
 
 /** Inline duplicate check for the review table. */
-export async function isCodeTaken(code: string): Promise<boolean> {
-  await requireRole(...UPLOADERS)
+export async function isCodeTaken(code: unknown): Promise<boolean> {
+  try {
+    await requireRole(...UPLOADERS)
+  } catch (error) {
+    // No answer rather than an error page; finalizeUpload checks the role again.
+    if (error instanceof ForbiddenError) return false
+    throw error
+  }
   if (typeof code !== "string" || code.length > 32) return false
   const supabase = await createClient()
   const { data } = await supabase.from("images").select("id").eq("code", code).maybeSingle()

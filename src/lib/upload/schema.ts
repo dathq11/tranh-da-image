@@ -73,7 +73,7 @@ export const imageFieldsSchema = z
     postedAt: isoDaySchema,
     ocrStatus: z.enum(OCR_STATUSES),
     ocrText: z.string().max(4000).nullable(),
-    ocrConfidence: z.number().min(0).max(100).nullable(),
+    ocrConfidence: z.number().min(0).max(1).nullable(),
   })
   .refine((v) => (v.sizeW === null) === (v.sizeH === null), {
     message: "Nhập đủ cả Rộng và Cao",
