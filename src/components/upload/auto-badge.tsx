@@ -3,9 +3,11 @@ import { SparklesIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 
-/** design.md §6/§12: "✦ Tự động" on fields the machine filled; gone once the user edits. */
-export function AutoBadge({ confidence, className }: { confidence?: number | null; className?: string }) {
-  const percent = confidence == null ? null : Math.round(confidence * 100)
+/**
+ * design.md §6/§12: "✦ Tự động" on fields the machine filled; gone once the user edits.
+ * No percentage: staff read it as noise, not as information.
+ */
+export function AutoBadge({ className }: { className?: string }) {
   return (
     <Badge
       variant="outline"
@@ -13,7 +15,6 @@ export function AutoBadge({ confidence, className }: { confidence?: number | nul
     >
       <SparklesIcon aria-hidden />
       Tự động
-      {percent !== null && <span className="tabular opacity-80">· {percent}%</span>}
     </Badge>
   )
 }

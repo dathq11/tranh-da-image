@@ -4,7 +4,8 @@ import { toImageFraction, type PassGeometry } from "@/lib/ocr/preprocess"
 /** Region of the photo the size was read from (fractions 0–1), for the review preview. */
 export type OcrBox = { x: number; y: number; w: number; h: number }
 
-export type LocatedCandidate = SizeCandidate & { box: OcrBox }
+/** `box` is only known for Tesseract reads; the AI reader returns text, not a position. */
+export type LocatedCandidate = SizeCandidate & { box?: OcrBox }
 
 export type OcrLine = {
   text: string

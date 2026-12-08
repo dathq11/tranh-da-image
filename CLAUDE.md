@@ -35,8 +35,8 @@ Khách hàng là một công ty bán **tranh đá**. Nhân viên chụp ảnh m�
 - **Form:** react-hook-form + zod
 - **Backend:** Supabase (Postgres + Storage + Auth + RLS)
 - **Xử lý ảnh:** `sharp` (server, tạo thumbnail/medium WebP) · `blurhash` (placeholder)
-- **OCR mặc định:** `tesseract.js` (chạy ở client, miễn phí)
-- **OCR nâng cao (tuỳ chọn, feature flag):** Claude vision API (model Haiku) qua Route Handler, trả về JSON kích thước + màu
+- **OCR mặc định khi bật `NEXT_PUBLIC_FEATURE_AI_OCR=true`:** OpenAI vision (mặc định `gpt-5.4-mini`, đổi bằng `OPENAI_OCR_MODEL`) qua Route Handler `api/ocr`, gọi bằng `fetch` tới Responses API (không thêm SDK), trả JSON kích thước — chạy tự động cho mọi ảnh
+- **OCR dự phòng:** `tesseract.js` (chạy ở client, miễn phí) — dùng khi tắt flag hoặc gọi AI lỗi
 - **Phân tích màu:** k-means trên ảnh thu nhỏ (client canvas) → map sang bảng màu chuẩn bằng khoảng cách màu ΔE (CIEDE2000) trong không gian Lab (`culori`)
 - **ZIP:** `client-zip` (stream, không giữ hết vào RAM)
 - **Test:** Vitest (unit) + Playwright (e2e luồng chính)
@@ -57,7 +57,7 @@ src/
       settings/             # Danh mục màu, loại đá, user (admin)
     s/[token]/page.tsx      # Trang chia sẻ công khai cho khách
     api/
-      ocr/route.ts          # OCR nâng cao (AI vision) — sau feature flag
+      ocr/route.ts          # OCR bằng AI vision (OpenAI) — sau feature flag
       download/route.ts     # Ký URL tải ảnh gốc
   components/
     ui/                     # shadcn (không sửa trực tiếp nếu không cần)
@@ -190,7 +190,7 @@ create table profiles (
 7. **Link chia sẻ:** tạo `/s/[token]` có hạn dùng, trang khách xem gallery đẹp, tải từng ảnh hoặc ZIP (nếu cho phép). Trang quản lý link: thu hồi, gia hạn, xem lượt xem.
 
 ### Phase 2
-- OCR nâng cao bằng AI vision (bật bằng `NEXT_PUBLIC_FEATURE_AI_OCR=true`), dùng khi Tesseract tin cậy < 60% hoặc user bấm "Đọc lại bằng AI".
+- ~~OCR bằng AI vision~~ — đã làm (OpenAI, tự động cho mọi ảnh khi bật flag, Tesseract là dự phòng).
 - Cảnh báo ảnh trùng (pHash, khoảng cách Hamming ≤ 6).
 - Sửa hàng loạt (bulk edit) trong Table.
 - Bộ lọc đã lưu ("Mẫu xám 60×120").
@@ -208,6 +208,8 @@ create table profiles (
 - Tesseract (`lib/ocr/tesseract.ts`): `eng`, LSTM, PSM 11 (sparse text), 3 worker. **Không dùng whitelist** vì cần đọc chữ `Cao/Rộng`. Tiền xử lý (`lib/ocr/preprocess.ts`, chạy trong Web Worker) theo lượt, dừng khi tìm được kích thước: (1) cả ảnh ≤1600px grayscale + giãn tương phản → (2) 40% phía dưới scale 2x → (3) 40% phía dưới, chỉ giữ chữ trắng (đảo màu).
 - Tài nguyên Tesseract (worker, WASM core, `eng` traineddata) tải từ `cdn.jsdelivr.net` đúng phiên bản đã cài — CSP (tạo theo từng request kèm nonce trong `src/proxy.ts` → `src/lib/security/csp.ts`) đã cho phép host này và `'wasm-unsafe-eval'`.
 
+- **AI OCR (OpenAI)** — khi `NEXT_PUBLIC_FEATURE_AI_OCR=true`: Web Worker thu ảnh về JPEG màu ≤1280px → `POST /api/ocr` (chỉ staff/admin, ≤3MB, 100 lần/phút/user) → `lib/ocr/ai-vision.ts` gọi Responses API với JSON schema `{size_text, width_cm, height_cm}` → `lib/ocr/ai-candidates.ts` cho `size_text` đi qua cùng `parse-size.ts` (số của model chỉ là dự phòng). Lỗi/429/503 → client tự chạy Tesseract. Không lưu `ocr_confidence` cho kết quả AI, UI không hiện %.
+
 **Phân tích màu** (`lib/color/`):
 - Thu nhỏ ảnh về ~150px, bỏ pixel gần trắng/đen tuyệt đối ở viền (nền/khung), k-means k=5.
 - Map mỗi cluster tới màu chuẩn gần nhất theo ΔE2000; gợi ý các màu chiếm ≥ 15% diện tích (tối đa 3).
@@ -221,8 +223,9 @@ create table profiles (
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=        # chỉ dùng ở server
-ANTHROPIC_API_KEY=                # chỉ khi bật AI OCR
-NEXT_PUBLIC_FEATURE_AI_OCR=false
+OPENAI_API_KEY=                   # chỉ dùng ở server, khi bật AI OCR
+OPENAI_OCR_MODEL=gpt-5.4-mini     # tuỳ chọn
+NEXT_PUBLIC_FEATURE_AI_OCR=false  # true = OCR bằng GPT cho mọi ảnh
 NEXT_PUBLIC_CODE_PREFIX=TD        # tiền tố mã ảnh
 ```
 

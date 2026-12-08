@@ -24,7 +24,7 @@ export function PreviewSheet({ row, previewUrl, onOpenChange }: PreviewSheetProp
           <SheetTitle className="font-mono">{row?.code || row?.fileName}</SheetTitle>
           <SheetDescription className="truncate">
             {row?.fileName}
-            {candidate && ` · OCR đọc được: “${candidate.raw}”`}
+            {candidate && ` · Đọc được: “${candidate.raw}”`}
           </SheetDescription>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 items-start justify-center overflow-auto p-4 pt-0">
@@ -32,7 +32,7 @@ export function PreviewSheet({ row, previewUrl, onOpenChange }: PreviewSheetProp
             <div className="relative">
               {/* eslint-disable-next-line @next/next/no-img-element -- local object URL, never optimised */}
               <img src={previewUrl} alt={`Xem trước ${row.fileName}`} className="block max-h-[80vh] w-auto rounded-lg" />
-              {candidate && (
+              {candidate?.box && (
                 <span
                   aria-hidden
                   className="pointer-events-none absolute rounded-sm border-2 border-accent-auto bg-accent-auto/15 shadow-[0_0_0_2px_rgb(255_255_255/0.7)]"

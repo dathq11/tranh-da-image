@@ -72,7 +72,7 @@
 - OCR và trích màu chạy trong **Web Worker**, tối đa 3 ảnh song song, không block UI.
 - OCR/màu chỉ **gợi ý**: lỗi OCR không được chặn việc lưu ảnh. Ghi `ocr_status`, `ocr_confidence`.
 - `parse-size.ts` và `match-color.ts` là hàm thuần (pure), có unit test với ≥ 20 case thực tế (bao gồm OCR đọc nhầm `O`→`0`, `l`→`1`, có/không đơn vị, mm/m/cm).
-- AI vision OCR: gọi từ server, giới hạn 20 request/phút/user, ảnh gửi đi đã resize ≤ 1568px, prompt yêu cầu trả **JSON** và validate bằng zod. Không gửi ảnh khi feature flag tắt.
+- AI vision OCR (OpenAI, `src/lib/ocr/ai-vision.ts`): gọi từ server, giới hạn 100 request/phút/user (đủ 2 lượt 50 ảnh; vượt thì client tự dùng Tesseract), ảnh gửi đi là JPEG đã resize ≤ 1280px, prompt yêu cầu trả **JSON** và validate bằng zod. Không gửi ảnh khi feature flag tắt.
 
 ## 8. Bảo mật
 

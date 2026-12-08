@@ -2,12 +2,14 @@ import type { PaletteEntry } from "@/lib/color/extract-palette"
 import { suggestColors, type StandardColor } from "@/lib/color/match-color"
 import { OCR_PASSES, type OcrPass, type PassGeometry } from "@/lib/ocr/preprocess"
 import { sizesFromLines, type LocatedCandidate } from "@/lib/ocr/read-lines"
+import { getPublicEnv } from "@/lib/env"
 import { createLimiter } from "@/lib/upload/limiter"
 import type { AnalyzeRequest, AnalyzeResponse } from "@/lib/upload/analyze.worker"
 
 /**
- * Client-side suggestions for one photo (CLAUDE.md §7): palette → standard colours, then
- * OCR passes until a size is read. Machines only suggest: every failure resolves to a
+ * Client-side suggestions for one photo (CLAUDE.md §7): palette → standard colours, then the
+ * size: the AI reader (/api/ocr) when NEXT_PUBLIC_FEATURE_AI_OCR is on, Tesseract passes when
+ * it is off or the AI call fails. Machines only suggest: every failure resolves to a
  * result with `ocrStatus: "failed" | "skipped"`, never a rejection that blocks saving.
  */
 
@@ -18,7 +20,7 @@ export type AnalysisResult = {
   candidates: LocatedCandidate[]
   ocrStatus: "done" | "failed" | "skipped"
   ocrText: string | null
-  /** Tesseract confidence (0–100) of the line the best size came from. */
+  /** 0–1 confidence of the best Tesseract read; null for AI reads and when nothing was read. */
   ocrConfidence: number | null
   /** False when the browser could not decode the file (e.g. HEIC outside Safari). */
   decoded: boolean
@@ -71,6 +73,20 @@ async function ocrPass(
   return response.ok && response.kind === "ocr-pass" ? response : null
 }
 
+/** Downscaled colour JPEG → printed size via the server route. null = fall back to Tesseract. */
+async function aiRead(file: Blob): Promise<{ candidates: LocatedCandidate[]; text: string | null } | null> {
+  const response = await call({ kind: "ai-image", file })
+  if (!response.ok || response.kind !== "ai-image") return null
+  const body = new FormData()
+  body.append("image", response.image, "photo.jpg")
+  const result = await fetch("/api/ocr", { method: "POST", body, credentials: "same-origin" }).catch(() => null)
+  if (!result?.ok) return null
+  const json: unknown = await result.json().catch(() => null)
+  if (!json || typeof json !== "object" || !Array.isArray((json as { candidates?: unknown }).candidates)) return null
+  const { candidates, text } = json as { candidates: LocatedCandidate[]; text: unknown }
+  return { candidates, text: typeof text === "string" ? text : null }
+}
+
 const limit = createLimiter(3)
 
 export function analyzeImage(file: Blob, standardColors: StandardColor[]): Promise<AnalysisResult> {
@@ -97,6 +113,19 @@ async function runAnalysis(file: Blob, standardColors: StandardColor[]): Promise
     colors: suggestion.slugs,
     colorShares: suggestion.shares,
     decoded: true,
+  }
+
+  if (getPublicEnv().NEXT_PUBLIC_FEATURE_AI_OCR) {
+    const ai = await aiRead(file).catch(() => null)
+    if (ai) {
+      return {
+        ...base,
+        candidates: ai.candidates,
+        ocrStatus: "done",
+        ocrText: ai.text?.slice(0, OCR_TEXT_LIMIT) ?? null,
+        ocrConfidence: null,
+      }
+    }
   }
 
   try {

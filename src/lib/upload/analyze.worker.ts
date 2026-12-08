@@ -12,13 +12,17 @@ import { brightTextMask, grayscaleStretch, passGeometry, type OcrPass, type Pass
 export type AnalyzeRequest =
   | { id: number; kind: "palette"; file: Blob }
   | { id: number; kind: "ocr-pass"; file: Blob; pass: OcrPass }
+  | { id: number; kind: "ai-image"; file: Blob }
 
 export type AnalyzeResponse =
   | { id: number; ok: true; kind: "palette"; palette: PaletteEntry[]; width: number; height: number }
   | { id: number; ok: true; kind: "ocr-pass"; image: Blob; geometry: PassGeometry; width: number; height: number }
+  | { id: number; ok: true; kind: "ai-image"; image: Blob }
   | { id: number; ok: false; error: string }
 
 const PALETTE_WIDTH = 150
+/** Long edge of the colour JPEG sent to the AI reader: printed labels stay legible, upload stays small. */
+const AI_LONG_EDGE = 1280
 
 declare const self: DedicatedWorkerGlobalScope
 
@@ -34,6 +38,18 @@ self.onmessage = async (event: MessageEvent<AnalyzeRequest>) => {
         const h = Math.max(1, Math.round((height * w) / width))
         const pixels = draw(bitmap, { sx: 0, sy: 0, sw: width, sh: height, dw: w, dh: h })
         post({ id: request.id, ok: true, kind: "palette", palette: extractPalette(pixels.data, w, h), width, height })
+        return
+      }
+
+      if (request.kind === "ai-image") {
+        const scale = Math.min(1, AI_LONG_EDGE / Math.max(width, height))
+        const dw = Math.max(1, Math.round(width * scale))
+        const dh = Math.max(1, Math.round(height * scale))
+        const canvas = new OffscreenCanvas(dw, dh)
+        const context = canvas.getContext("2d")
+        if (!context) throw new Error("No 2D context")
+        context.drawImage(bitmap, 0, 0, dw, dh)
+        post({ id: request.id, ok: true, kind: "ai-image", image: await canvas.convertToBlob({ type: "image/jpeg", quality: 0.85 }) })
         return
       }
 

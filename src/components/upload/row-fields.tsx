@@ -195,10 +195,9 @@ export function SizeField({ row, onEdit, disabled, error }: FieldProps) {
                   <DropdownMenuItem
                     key={`${candidate.w}x${candidate.h}`}
                     onClick={() => onEdit({ size: { w: candidate.w, h: candidate.h, raw: candidate.raw } })}
-                    className="justify-between gap-4 tabular"
+                    className="tabular"
                   >
                     {candidate.w} × {candidate.h} cm
-                    <span className="text-xs text-muted-foreground">{Math.round(candidate.confidence * 100)}%</span>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuGroup>
@@ -207,7 +206,7 @@ export function SizeField({ row, onEdit, disabled, error }: FieldProps) {
         )}
       </div>
       <div className="flex flex-wrap items-center gap-1">
-        {row.auto.size && <AutoBadge confidence={row.sizeConfidence} />}
+        {row.auto.size && <AutoBadge />}
       </div>
       <FieldError message={error} />
     </div>
