@@ -44,6 +44,8 @@ type GalleryToolbarProps = {
   total: number
   /** Rendered before the count, e.g. the mobile "Bộ lọc (N)" button. */
   leading?: React.ReactNode
+  /** Grid view only: "Chọn tất cả" (the Table has its own header checkbox). */
+  selectAll?: React.ReactNode
   sort: SortValue
   onSortChange: (sort: SortValue) => void
   prefs: ViewPrefs
@@ -51,10 +53,11 @@ type GalleryToolbarProps = {
 }
 
 /** design.md §3 toolbar: "1.248 ảnh" · Sắp xếp ▾ · [Lưới | Bảng] · view options. */
-export function GalleryToolbar({ total, leading, sort, onSortChange, prefs, onPrefsChange }: GalleryToolbarProps) {
+export function GalleryToolbar({ total, leading, selectAll, sort, onSortChange, prefs, onPrefsChange }: GalleryToolbarProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       {leading}
+      {selectAll}
       <p className="mr-auto text-sm text-muted-foreground" aria-live="polite">
         <span className="font-semibold text-foreground tabular">{formatCount(total)}</span> ảnh
       </p>

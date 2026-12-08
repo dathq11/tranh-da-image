@@ -17,6 +17,7 @@ import { ImageGrid } from "@/components/gallery/image-grid"
 import { ImageTable } from "@/components/gallery/image-table"
 import { useGalleryImages } from "@/components/gallery/use-gallery-images"
 import { useViewPrefs } from "@/components/gallery/use-view-prefs"
+import { GridSelectAll } from "@/components/gallery/grid-select-all"
 import { SelectionBar } from "@/components/selection/selection-bar"
 import { useGallerySelection } from "@/components/selection/use-gallery-selection"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -96,6 +97,16 @@ export function Gallery({ total, lookups }: GalleryProps) {
                 </Button>
               )}
             </>
+          }
+          selectAll={
+            prefs.view === "grid" && images.length > 0 ? (
+              <GridSelectAll
+                headerState={selection.headerState}
+                toggleAllVisible={selection.toggleAllVisible}
+                loaded={images.length}
+                total={resultCount ?? images.length}
+              />
+            ) : null
           }
           total={resultCount ?? 0}
           sort={sort}
