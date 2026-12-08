@@ -114,7 +114,8 @@ Màu nhấn **không** dùng đỏ/vàng/nâu đậm để tránh lẫn với m�
 - Hover dòng → hiện preview ảnh lớn 240px ở popover (delay 400ms).
 
 ### 4.3 Trạng thái
-- **Đang tải:** skeleton đúng dạng card/row (12 item).
+- **Đang tải trang:** skeleton đúng dạng card/row (12 item) + overlay spinner toàn màn ("Đang tải…", hiện sau ~200ms để chuyển trang nhanh không bị nháy). Trang chi tiết: "Đang tải ảnh…"; trang khách `/s/[token]`: "Đang tải bộ sưu tập…".
+- **Đang tải từng ảnh:** thumbnail và ảnh lớn ở trang chi tiết hiện skeleton có vệt sáng quét ngang (trên nền blurhash nếu có) cho tới khi ảnh tải xong rồi fade-in 200ms; lỗi tải → icon "Không tải được ảnh".
 - **Trống (chưa có ảnh):** minh hoạ + "Chưa có ảnh mẫu nào" + nút "Tải ảnh lên".
 - **Không có kết quả:** "Không tìm thấy ảnh phù hợp" + liệt kê filter đang áp dụng + gợi ý "Tìm kích thước gần đúng (±10cm)" (chuyển 1 kích thước chính xác thành khoảng ±10cm) / "Xoá bộ lọc màu".
 - **Lỗi mạng:** banner nhẹ trên đầu lưới + "Thử lại".

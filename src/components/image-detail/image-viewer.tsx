@@ -35,6 +35,20 @@ export function ImageViewer({ mediumUrl, originalUrl, alt, width, height, prevHr
   if (original === "idle" && transform.scale >= ORIGINAL_AT_SCALE) setOriginal("loading")
 
   const src = original === "ready" ? originalUrl : mediumUrl
+  // Keyed by URL so the skeleton comes back when ‹ › swaps in another photo.
+  const [loadedUrl, setLoadedUrl] = React.useState<string | null>(null)
+  const [failedUrl, setFailedUrl] = React.useState<string | null>(null)
+  const loaded = original === "ready" || (mediumUrl !== null && loadedUrl === mediumUrl)
+  const failed = mediumUrl !== null && failedUrl === mediumUrl
+  // An image served from cache can finish before hydration attaches onLoad: check on mount too.
+  const markIfComplete = React.useCallback(
+    (img: HTMLImageElement | null) => {
+      if (img?.complete && img.naturalWidth > 0 && mediumUrl && img.getAttribute("src") === mediumUrl) {
+        setLoadedUrl(mediumUrl)
+      }
+    },
+    [mediumUrl]
+  )
 
   return (
     <div className="relative overflow-hidden rounded-xl border bg-surface-muted">
@@ -59,15 +73,30 @@ export function ImageViewer({ mediumUrl, originalUrl, alt, width, height, prevHr
             onError={() => setOriginal("failed")}
           />
         )}
-        {src ? (
+        {src && !loaded && !failed && (
+          <div aria-hidden className="absolute inset-0 animate-pulse bg-muted">
+            <div className="skeleton-shimmer" />
+          </div>
+        )}
+        {src && !failed ? (
           // eslint-disable-next-line @next/next/no-img-element -- zoomable viewer with a signed URL; next/image would re-encode
           <img
+            ref={markIfComplete}
             src={src}
             alt=""
             draggable={false}
+            onLoad={() => {
+              if (src === mediumUrl) setLoadedUrl(mediumUrl)
+            }}
+            onError={() => {
+              if (src === mediumUrl) setFailedUrl(mediumUrl)
+            }}
             width={width ?? undefined}
             height={height ?? undefined}
-            className="max-h-full max-w-full object-contain will-change-transform"
+            className={cn(
+              "relative max-h-full max-w-full object-contain transition-opacity duration-200 ease-out will-change-transform",
+              loaded ? "opacity-100" : "opacity-0"
+            )}
             style={{ transform: `translate3d(${transform.x}px, ${transform.y}px, 0) scale(${transform.scale})` }}
           />
         ) : (

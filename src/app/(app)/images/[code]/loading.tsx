@@ -1,4 +1,5 @@
 import { PageContainer } from "@/components/layout/page-header"
+import { PageLoadingOverlay } from "@/components/layout/page-loading"
 import { Skeleton } from "@/components/ui/skeleton"
 
 /** Shown at once when a photo is opened from the library, while the server loads it. */
@@ -16,7 +17,7 @@ export default function ImageDetailLoading() {
           <Skeleton className="mt-4 h-10 w-full" />
         </div>
       </div>
-      <span className="sr-only">Đang tải ảnh…</span>
+      <PageLoadingOverlay label="Đang tải ảnh…" />
     </PageContainer>
   )
 }

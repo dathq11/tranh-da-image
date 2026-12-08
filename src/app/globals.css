@@ -199,3 +199,48 @@
     height: calc(100dvh - var(--spacing-topbar) - 9rem);
   }
 }
+
+/*
+ * Photo skeleton: a soft light band sweeping across the placeholder while the image loads.
+ * Animates transform only (design.md §2). Reduced motion stops it via the rule above.
+ */
+@keyframes skeleton-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@utility skeleton-shimmer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in oklab, var(--background) 55%, transparent) 50%,
+      transparent 100%
+    );
+    animation: skeleton-sweep 1.4s ease-in-out infinite;
+  }
+}
+
+/* Full-screen loading overlay: invisible for the first 200 ms so fast page switches don't flash. */
+@keyframes delayed-fade-in {
+  0%,
+  50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@utility animate-delayed-fade-in {
+  animation: delayed-fade-in 400ms ease-out both;
+}

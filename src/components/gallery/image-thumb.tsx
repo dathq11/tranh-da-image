@@ -21,12 +21,14 @@ type ImageThumbProps = {
 const BLUR_SIZE = 32
 
 /**
- * Square thumbnail: neutral surface → blurhash placeholder → fade-in WebP.
+ * Square thumbnail: shimmering skeleton (over the blurhash when there is one) → fade-in WebP.
  * No filters are applied to the image (rule.md §13: never alter stone colours).
  */
 export function ImageThumb({ src, alt, blurhash, sizes, fit = "contain", className }: ImageThumbProps) {
-  const [loaded, setLoaded] = React.useState(false)
+  const [status, setStatus] = React.useState<"loading" | "loaded" | "failed">("loading")
   const placeholder = useBlurhashDataUrl(blurhash)
+  const loaded = status === "loaded"
+  const showFallback = !src || status === "failed"
 
   return (
     <div
@@ -35,7 +37,8 @@ export function ImageThumb({ src, alt, blurhash, sizes, fit = "contain", classNa
       // fall back to the neutral surface so no foreign colour sits next to the stone.
       style={placeholder && !loaded ? { backgroundImage: `url(${placeholder})`, backgroundSize: "cover" } : undefined}
     >
-      {src ? (
+      {!loaded && !showFallback && <div aria-hidden className="skeleton-shimmer" />}
+      {src && status !== "failed" && (
         <Image
           src={src}
           alt={alt}
@@ -45,14 +48,16 @@ export function ImageThumb({ src, alt, blurhash, sizes, fit = "contain", classNa
           unoptimized
           loading="lazy"
           draggable={false}
-          onLoad={() => setLoaded(true)}
+          onLoad={() => setStatus("loaded")}
+          onError={() => setStatus("failed")}
           className={cn(
             "transition-opacity duration-200 ease-out",
             fit === "cover" ? "object-cover" : "object-contain",
             loaded ? "opacity-100" : "opacity-0"
           )}
         />
-      ) : (
+      )}
+      {showFallback && (
         <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
           <ImageOffIcon aria-hidden className="size-6" />
           <span className="sr-only">Không tải được ảnh {alt}</span>
@@ -64,10 +69,21 @@ export function ImageThumb({ src, alt, blurhash, sizes, fit = "contain", classNa
 
 const blurCache = new Map<string, string | null>()
 
-/** Decodes a blurhash into a tiny PNG data URL once per hash. */
+const noopSubscribe = () => () => {}
+
+/**
+ * Decodes a blurhash into a tiny PNG data URL once per hash. Needs a canvas, so it is client-only:
+ * the server snapshot is `false` and the first client render matches it (no hydration mismatch),
+ * then the placeholder appears on the next render.
+ */
 function useBlurhashDataUrl(hash: string | null): string | null {
+  const isClient = React.useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  )
   return React.useMemo(() => {
-    if (!hash || typeof document === "undefined") return null
+    if (!hash || !isClient) return null
     const cached = blurCache.get(hash)
     if (cached !== undefined) return cached
     let url: string | null = null
@@ -88,5 +104,5 @@ function useBlurhashDataUrl(hash: string | null): string | null {
     }
     blurCache.set(hash, url)
     return url
-  }, [hash])
+  }, [hash, isClient])
 }

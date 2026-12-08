@@ -1,4 +1,5 @@
 import { PageContainer } from "@/components/layout/page-header"
+import { PageLoadingOverlay } from "@/components/layout/page-loading"
 import { Skeleton } from "@/components/ui/skeleton"
 
 const SKELETON_IDS = Array.from({ length: 12 }, (_, i) => `skeleton-${i}`)
@@ -6,7 +7,7 @@ const SKELETON_IDS = Array.from({ length: 12 }, (_, i) => `skeleton-${i}`)
 export default function AppLoading() {
   return (
     <PageContainer>
-      <span className="sr-only" role="status">Đang tải…</span>
+      <PageLoadingOverlay />
       <div className="flex flex-col gap-2">
         <Skeleton className="h-7 w-48" />
         <Skeleton className="h-5 w-32" />
