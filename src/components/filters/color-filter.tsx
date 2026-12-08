@@ -1,10 +1,8 @@
 "use client"
 
-import { CheckIcon } from "lucide-react"
+import { BanIcon, CheckIcon } from "lucide-react"
 
 import type { SetFilters } from "@/components/filters/use-gallery-filters"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Field, FieldLabel } from "@/components/ui/field"
 import { Toggle } from "@/components/ui/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import type { ColorMode, GalleryFilters } from "@/lib/filters/schema"
@@ -53,6 +51,26 @@ export function ColorFilter({ filters, setFilters, colors }: ColorFilterProps) {
             </Toggle>
           )
         })}
+        {/* Same shape as a colour swatch so it reads as "no colour yet". */}
+        <Toggle
+          pressed={filters.nocolor}
+          onPressedChange={(next) => setFilters({ nocolor: next || null })}
+          className="group h-auto min-h-14 flex-col gap-1 px-0 py-1 text-[11px] font-normal whitespace-normal aria-pressed:bg-transparent aria-pressed:font-medium"
+        >
+          <span
+            aria-hidden
+            className="relative grid size-6 place-items-center rounded-full border border-dashed border-muted-foreground/60 text-muted-foreground ring-offset-2 ring-offset-background group-aria-pressed:border-solid group-aria-pressed:ring-2 group-aria-pressed:ring-primary"
+          >
+            {filters.nocolor ? (
+              <span className="grid size-3.5 place-items-center rounded-full bg-primary text-primary-foreground">
+                <CheckIcon className="size-2.5" strokeWidth={3} />
+              </span>
+            ) : (
+              <BanIcon className="size-3.5" />
+            )}
+          </span>
+          <span className="line-clamp-2 text-center leading-tight">Chưa gắn màu</span>
+        </Toggle>
       </div>
 
       {filters.colors.length > 1 && (
@@ -76,13 +94,6 @@ export function ColorFilter({ filters, setFilters, colors }: ColorFilterProps) {
           </ToggleGroupItem>
         </ToggleGroup>
       )}
-
-      <Field orientation="horizontal">
-        <Checkbox id="filter-nocolor" checked={filters.nocolor} onCheckedChange={(c) => setFilters({ nocolor: c || null })} />
-        <FieldLabel htmlFor="filter-nocolor" className="font-normal">
-          Chưa gắn màu
-        </FieldLabel>
-      </Field>
     </div>
   )
 }

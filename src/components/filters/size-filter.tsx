@@ -2,8 +2,6 @@
 
 import type { SizePreset } from "@/components/filters/use-filter-facets"
 import type { SetFilters } from "@/components/filters/use-gallery-filters"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Field, FieldLabel } from "@/components/ui/field"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { formatSizeTarget } from "@/lib/filters/describe"
 import {
@@ -21,9 +19,11 @@ type SizeFilterProps = {
   presets: SizePreset[]
 }
 
+const NO_SIZE = "nosize"
+
 /** design.md §5.2: preset chips with counts; tolerance appears once a size is picked; both orientations always match. */
 export function SizeFilter({ filters, setFilters, presets }: SizeFilterProps) {
-  const selected = filters.kt.map(serializeSizeTarget)
+  const selected = [...filters.kt.map(serializeSizeTarget), ...(filters.nosize ? [NO_SIZE] : [])]
   // Selected sizes stay visible even if they are no longer in the top 8.
   const chips = [
     ...presets.map((preset) => ({ key: serializeSizeTarget(preset), target: preset, count: preset.count as number | null })),
@@ -34,27 +34,28 @@ export function SizeFilter({ filters, setFilters, presets }: SizeFilterProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      {chips.length > 0 && (
-        <ToggleGroup
-          aria-label="Kích thước phổ biến"
-          multiple
-          variant="outline"
-          size="sm"
-          value={selected}
-          onValueChange={(values) => {
-            const kt = values.flatMap((value) => parseSizeTarget(String(value)) ?? [])
-            setFilters({ kt: kt.length > 0 ? kt : null })
-          }}
-          className="flex flex-wrap justify-start"
-        >
-          {chips.map(({ key, target, count }) => (
-            <ToggleGroupItem key={key} value={key} className="h-7 gap-0.5 px-2 text-xs tabular">
-              {formatSizeTarget(target)}
-              {count !== null && <span className="text-muted-foreground">({formatCount(count)})</span>}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      )}
+      <ToggleGroup
+        aria-label="Kích thước phổ biến"
+        multiple
+        variant="outline"
+        size="sm"
+        value={selected}
+        onValueChange={(values) => {
+          const kt = values.flatMap((value) => parseSizeTarget(String(value)) ?? [])
+          setFilters({ kt: kt.length > 0 ? kt : null, nosize: values.includes(NO_SIZE) || null })
+        }}
+        className="flex flex-wrap justify-start"
+      >
+        {chips.map(({ key, target, count }) => (
+          <ToggleGroupItem key={key} value={key} className="h-7 gap-0.5 px-2 text-xs tabular">
+            {formatSizeTarget(target)}
+            {count !== null && <span className="text-muted-foreground">({formatCount(count)})</span>}
+          </ToggleGroupItem>
+        ))}
+        <ToggleGroupItem value={NO_SIZE} className="h-7 gap-0.5 border-dashed px-2 text-xs aria-pressed:border-solid">
+          Chưa có kích thước
+        </ToggleGroupItem>
+      </ToggleGroup>
 
       {filters.kt.length > 0 && (
         <div className="flex flex-col gap-2 pt-1">
@@ -81,13 +82,6 @@ export function SizeFilter({ filters, setFilters, presets }: SizeFilterProps) {
           </ToggleGroup>
         </div>
       )}
-
-      <Field orientation="horizontal">
-        <Checkbox id="filter-nosize" checked={filters.nosize} onCheckedChange={(c) => setFilters({ nosize: c || null })} />
-        <FieldLabel htmlFor="filter-nosize" className="font-normal">
-          Chưa có kích thước
-        </FieldLabel>
-      </Field>
     </div>
   )
 }
