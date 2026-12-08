@@ -15,8 +15,8 @@ export type FilterDraft = ReturnType<typeof useFilterDraft>
 
 /**
  * Filters picked in the panel are a draft: the library only changes when the user presses
- * "Xem kết quả" (`apply`); "Làm mới" (`reset`) only clears the draft. Changes made elsewhere
- * (chip ✕, toolbar "Xoá tất cả", search box) still
+ * "Xem kết quả" (`apply`); "Làm mới" (`reset`) only clears the draft. This includes the
+ * panel's search box. Changes made outside the panel (chip ✕, "Xoá tất cả", ⌘K search) still
  * flow into the draft, key by key, without wiping what the user is still picking.
  */
 export function useFilterDraft(api: GalleryFiltersApi) {
@@ -46,17 +46,23 @@ export function useFilterDraft(api: GalleryFiltersApi) {
   const dirty = KEYS.some((key) => !same(draft[key], applied[key]))
 
   const { setFilters: setApplied } = api
-  const apply = React.useCallback(() => {
-    const patch: Partial<Record<keyof GalleryFilters, unknown>> = {}
-    for (const key of KEYS) {
-      // Defaults become null so they drop out of the URL.
-      if (!same(draft[key], applied[key])) patch[key] = same(draft[key], EMPTY_FILTERS[key]) ? null : draft[key]
-    }
-    if (Object.keys(patch).length > 0) setApplied(patch as Parameters<SetFilters>[0])
-  }, [setApplied, draft, applied])
+  /** `latest` carries a value typed in the same event (Enter in the search box). */
+  const apply = React.useCallback(
+    (latest?: Partial<GalleryFilters>) => {
+      const next = latest ? { ...draft, ...latest } : draft
+      if (latest) setDraft(next)
+      const patch: Partial<Record<keyof GalleryFilters, unknown>> = {}
+      for (const key of KEYS) {
+        // Defaults become null so they drop out of the URL.
+        if (!same(next[key], applied[key])) patch[key] = same(next[key], EMPTY_FILTERS[key]) ? null : next[key]
+      }
+      if (Object.keys(patch).length > 0) setApplied(patch as Parameters<SetFilters>[0])
+    },
+    [setApplied, draft, applied]
+  )
 
   /** "Làm mới": unpick everything in the panel; the library changes once "Xem kết quả" is pressed. */
-  const reset = React.useCallback(() => setDraft((current) => ({ ...EMPTY_FILTERS, q: current.q })), [])
+  const reset = React.useCallback(() => setDraft(EMPTY_FILTERS), [])
 
   const filterOps = React.useMemo(() => buildFilterOps(draft, { today: api.today }), [draft, api.today])
   const count = useDraftCount(filterOps, dirty)
@@ -69,8 +75,8 @@ export function useFilterDraft(api: GalleryFiltersApi) {
     dirty,
     apply,
     reset,
-    /** Something in the panel (not the live search) that "Làm mới" would clear. */
-    canReset: KEYS.some((key) => key !== "q" && !same(draft[key], EMPTY_FILTERS[key])),
+    /** Something in the panel that "Làm mới" would clear. */
+    canReset: KEYS.some((key) => !same(draft[key], EMPTY_FILTERS[key])),
     /** Matching images for the draft; null while counting or when nothing changed. */
     count: dirty ? count : null,
   }

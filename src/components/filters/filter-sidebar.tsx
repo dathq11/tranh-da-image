@@ -28,14 +28,14 @@ export function FilterSidebar({ api, lookups, onCollapse }: FilterSidebarProps) 
   return (
     <div className="flex flex-col">
       <div className="px-4 py-3">
-        <FilterPanel api={api} draft={draft} lookups={lookups} onCollapse={onCollapse} />
+        <FilterPanel draft={draft} lookups={lookups} onCollapse={onCollapse} />
       </div>
       {(draft.dirty || draft.canReset) && (
         <div className="sticky bottom-0 flex gap-2 border-t bg-surface px-4 py-3">
           <Button variant="ghost" onClick={draft.reset} disabled={!draft.canReset}>
             Làm mới
           </Button>
-          <Button className="flex-1" onClick={draft.apply} disabled={!draft.dirty}>
+          <Button className="flex-1" onClick={() => draft.apply()} disabled={!draft.dirty}>
             {applyLabel(draft, null)}
           </Button>
         </div>

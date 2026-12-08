@@ -12,7 +12,16 @@ const DEBOUNCE_MS = 250
  * Quick search by code / name (title) / description (note): every word must match, accents ignored. Typing is kept in a local draft and pushed to
  * the URL after 250 ms (CLAUDE.md Phase 1 · 3), so each keystroke doesn't refetch.
  */
-export function SearchFilter({ value, setFilters }: { value: string; setFilters: SetFilters }) {
+export function SearchFilter({
+  value,
+  setFilters,
+  onEnter,
+}: {
+  value: string
+  setFilters: SetFilters
+  /** Enter pressed: the panel uses it to apply the draft at once. */
+  onEnter?: (q: string) => void
+}) {
   const [draft, setDraft] = React.useState(value)
   const [committed, setCommitted] = React.useState(value)
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -55,7 +64,10 @@ export function SearchFilter({ value, setFilters }: { value: string; setFilters:
         className="[&::-webkit-search-cancel-button]:appearance-none"
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === "Enter") commit(draft)
+          if (event.key === "Enter") {
+            commit(draft)
+            onEnter?.(draft.trim())
+          }
         }}
       />
       {draft && (

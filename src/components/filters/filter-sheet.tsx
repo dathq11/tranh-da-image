@@ -56,7 +56,7 @@ function SheetBody({ api, lookups, total }: FilterSheetProps) {
   return (
     <>
       <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3">
-        <FilterPanel api={api} draft={draft} lookups={lookups} />
+        <FilterPanel draft={draft} lookups={lookups} />
       </div>
       <SheetFooter className="flex-row gap-2 border-t pb-safe">
         {draft.canReset && (
@@ -64,7 +64,7 @@ function SheetBody({ api, lookups, total }: FilterSheetProps) {
             Làm mới
           </Button>
         )}
-        <SheetClose render={<Button size="lg" className="flex-1" />} onClick={draft.apply}>
+        <SheetClose render={<Button size="lg" className="flex-1" />} onClick={() => draft.apply()}>
           {applyLabel(draft, total)}
         </SheetClose>
       </SheetFooter>
