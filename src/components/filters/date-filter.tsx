@@ -55,7 +55,7 @@ export function DateFilter({ filters, setFilters, today }: DateFilterProps) {
         className="flex flex-wrap justify-start"
       >
         {DATE_PRESETS.map((preset) => (
-          <ToggleGroupItem key={preset} value={preset}>
+          <ToggleGroupItem key={preset} value={preset} className="aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90 aria-pressed:[&_span]:text-primary-foreground/80">
             {DATE_PRESET_LABELS[preset]}
           </ToggleGroupItem>
         ))}

@@ -47,12 +47,12 @@ export function SizeFilter({ filters, setFilters, presets }: SizeFilterProps) {
         className="flex flex-wrap justify-start"
       >
         {chips.map(({ key, target, count }) => (
-          <ToggleGroupItem key={key} value={key} className="h-7 gap-0.5 px-2 text-xs tabular">
+          <ToggleGroupItem key={key} value={key} className="h-7 gap-0.5 px-2 text-xs tabular aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90 aria-pressed:[&_span]:text-primary-foreground/80">
             {formatSizeTarget(target)}
             {count !== null && <span className="text-muted-foreground">({formatCount(count)})</span>}
           </ToggleGroupItem>
         ))}
-        <ToggleGroupItem value={NO_SIZE} className="h-7 gap-0.5 border-dashed px-2 text-xs aria-pressed:border-solid">
+        <ToggleGroupItem value={NO_SIZE} className="h-7 gap-0.5 border-dashed px-2 text-xs aria-pressed:border-solid aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90 aria-pressed:[&_span]:text-primary-foreground/80">
           Chưa có kích thước
         </ToggleGroupItem>
       </ToggleGroup>
@@ -75,7 +75,7 @@ export function SizeFilter({ filters, setFilters, presets }: SizeFilterProps) {
             className="w-full"
           >
             {TOLERANCES.map((tolerance) => (
-              <ToggleGroupItem key={tolerance} value={String(tolerance)} className="flex-auto px-1.5 text-xs tabular">
+              <ToggleGroupItem key={tolerance} value={String(tolerance)} className="flex-auto px-1.5 text-xs tabular aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90 aria-pressed:[&_span]:text-primary-foreground/80">
                 {tolerance === 0 ? "Chính xác" : `±${tolerance}`}
               </ToggleGroupItem>
             ))}

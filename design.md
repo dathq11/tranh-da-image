@@ -126,12 +126,12 @@ Thứ tự theo tần suất dùng (từ trên xuống). Gọn là chính:
 - Nhóm đang thu gọn mà có lọc thì hiện giá trị ngay trên dòng tiêu đề (vd `Màu sắc   Trắng, Xám`).
 
 1. **Màu sắc**
-   - Lưới 5 cột, swatch tròn 24px kèm tên nhỏ dưới, chọn nhiều (viền `--primary` 2px + dấu ✓ khi chọn).
+   - Lưới 5 cột, swatch tròn 24px kèm tên nhỏ dưới, chọn nhiều (khi chọn: viền `--primary` dày quanh swatch + tên đậm màu primary, không đè dấu ✓ lên màu).
    - Toggle `Có bất kỳ màu` / `Có tất cả màu` chỉ hiện khi đã chọn ≥ 2 màu.
    - Có swatch "Đa sắc/Vân mây".
    - Ô tròn nét đứt "Chưa gắn màu" cuối lưới swatch (tìm ảnh còn thiếu màu để bổ sung).
 2. **Kích thước**
-   - Chip preset nhỏ (lấy từ 8 kích thước xuất hiện nhiều nhất trong DB, kèm số lượng): `60×120 (84)` `120×240 (52)` …
+   - Chip (mọi chip/segmented trong bộ lọc) khi chọn đổi sang nền `--primary` chữ trắng cho dễ nhận biết. Chip preset nhỏ (lấy từ 8 kích thước xuất hiện nhiều nhất trong DB, kèm số lượng): `60×120 (84)` `120×240 (52)` …
    - Không lọc theo khoảng Rộng/Cao (đã bỏ theo yêu cầu khách). Khi đã chọn ít nhất 1 chip mới hiện thêm sai số:
    - Sai số: segmented `Chính xác | ±2 | ±5 | ±10` cm.
    - Chip nét đứt "Chưa có kích thước" cuối hàng chip (tìm ảnh còn thiếu kích thước để bổ sung).
