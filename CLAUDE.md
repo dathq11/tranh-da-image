@@ -176,6 +176,7 @@ create table profiles (
    - Kích thước: 2 chế độ **Chính xác** (chỉ chip preset phổ biến) và **Trong khoảng** (Rộng từ–đến, Cao từ–đến, bỏ trống = không giới hạn). Luôn khớp cả W×H và H×W (không có tuỳ chọn xoay). Không có sai số ±cm (đã bỏ).
    - Ngày đăng: hôm nay, 7 ngày, 30 ngày, tuỳ chọn khoảng.
    - Loại đá. (Không có bộ lọc Tag: tag đã được thay bằng "Mô tả" tự do, tìm qua ô search; cột `tags` giữ lại nhưng không dùng.)
+   - Chọn trong panel là **bản nháp**: chỉ áp dụng khi bấm **"Xem N kết quả"** (N đếm trước cho bản nháp); "Huỷ"/đóng sheet thì bỏ bản nháp. Ô search vẫn lọc ngay khi gõ. Chip ✕ và "Xoá lọc/Xoá tất cả" áp dụng ngay.
    - Mọi filter đồng bộ lên URL (`nuqs`) → copy link là ra đúng kết quả.
    - Hiển thị chip filter đang áp dụng + "Xoá tất cả" + đếm số kết quả.
 4. **Upload hàng loạt:**
@@ -185,7 +186,7 @@ create table profiles (
    - "Áp dụng cho các dòng đã chọn" (vd cùng loại đá, cùng ngày).
    - Lưu: upload ảnh gốc → server tạo thumb/medium bằng sharp → insert DB. Có progress theo từng ảnh, retry khi lỗi.
 5. **Chi tiết ảnh:** xem lớn (zoom), sửa thông tin, tải ảnh gốc, copy ảnh vào clipboard, "Ảnh tương tự" (cùng màu + kích thước gần).
-6. **Chọn nhiều & gửi khách:** checkbox trên card/row, thanh SelectionBar dính đáy: **Tải ZIP**, **Copy link chia sẻ**, **Copy ảnh** (1 ảnh), Bỏ chọn. Giữ selection khi đổi filter.
+6. **Chọn nhiều & gửi khách:** checkbox trên card/row, thanh SelectionBar dính đáy: **Tải ZIP**, **Copy link chia sẻ**, **Copy ảnh** (1 ảnh), Bỏ chọn. "Chọn tất cả" (cả Grid và Table) chỉ chọn ảnh đã tải theo bộ lọc hiện tại. Áp dụng/sửa/xoá bộ lọc thì **bỏ chọn hết**.
 7. **Link chia sẻ:** tạo `/s/[token]` có hạn dùng, trang khách xem gallery đẹp, tải từng ảnh hoặc ZIP (nếu cho phép). Trang quản lý link: thu hồi, gia hạn, xem lượt xem.
 
 ### Phase 2

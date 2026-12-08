@@ -9,6 +9,7 @@ import { SearchFilter } from "@/components/filters/search-filter"
 import { SizeFilter } from "@/components/filters/size-filter"
 import { StoneTypeFilter } from "@/components/filters/stone-type-filter"
 import { useFilterFacets } from "@/components/filters/use-filter-facets"
+import type { FilterDraft } from "@/components/filters/use-filter-draft"
 import type { GalleryFiltersApi } from "@/components/filters/use-gallery-filters"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
@@ -41,6 +42,8 @@ const DEFAULT_OPEN: Section[] = ["colors", "size"]
 
 type FilterPanelProps = {
   api: GalleryFiltersApi
+  /** Picks in the sections; applied with "Xem kết quả". The search box stays live (`api`). */
+  draft: FilterDraft
   lookups: GalleryLookups
   /** Sidebar only: hides the whole panel. The sheet on phones has its own header. */
   onCollapse?: () => void
@@ -51,8 +54,8 @@ type FilterPanelProps = {
  * (remembered), a folded group shows what it is filtering by, and the header can
  * fold/unfold every group at once or hide the panel.
  */
-export function FilterPanel({ api, lookups, onCollapse }: FilterPanelProps) {
-  const { filters, setFilters, groups, clearAll, today } = api
+export function FilterPanel({ api, draft, lookups, onCollapse }: FilterPanelProps) {
+  const { filters, setFilters, groups, clearAll, today } = draft
   const { sizePresets } = useFilterFacets()
   const [open, setOpen] = useLocalStorageState("stone-gallery:filter-sections", openSectionsSchema, DEFAULT_OPEN)
   const active = new Set(groups)
@@ -124,13 +127,13 @@ export function FilterPanel({ api, lookups, onCollapse }: FilterPanelProps) {
               <TooltipContent>Ẩn bộ lọc</TooltipContent>
             </Tooltip>
           </div>
-          <SearchFilter value={filters.q} setFilters={setFilters} />
+          <SearchFilter value={api.filters.q} setFilters={api.setFilters} />
         </>
       ) : (
         // In the sheet the title and "Xoá tất cả" live in its header and footer.
         <div className="flex items-center gap-1">
           <div className="min-w-0 flex-1">
-            <SearchFilter value={filters.q} setFilters={setFilters} />
+            <SearchFilter value={api.filters.q} setFilters={api.setFilters} />
           </div>
           {toggleAll}
         </div>

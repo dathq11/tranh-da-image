@@ -7,8 +7,8 @@ import * as React from "react"
 import { z } from "zod"
 
 import { ActiveFilterChips } from "@/components/filters/active-filter-chips"
-import { FilterPanel } from "@/components/filters/filter-panel"
 import { FilterSheet } from "@/components/filters/filter-sheet"
+import { FilterSidebar } from "@/components/filters/filter-sidebar"
 import { NoResults } from "@/components/filters/no-results"
 import { useGalleryFilters } from "@/components/filters/use-gallery-filters"
 import { GallerySkeleton } from "@/components/gallery/gallery-skeleton"
@@ -52,6 +52,17 @@ export function Gallery({ total, lookups }: GalleryProps) {
   const visibleItems = React.useMemo(() => images.map((image) => ({ id: image.id, code: image.code })), [images])
   const selection = useGallerySelection(visibleItems)
 
+  // A new or edited filter starts a fresh pick: images selected under the old filter may not
+  // even be in the new results, and sending them by mistake is worse than re-selecting.
+  const filterKey = JSON.stringify(filterApi.filterOps)
+  const lastFilterKey = React.useRef(filterKey)
+  const clearSelection = selection.clear
+  React.useEffect(() => {
+    if (lastFilterKey.current === filterKey) return
+    lastFilterKey.current = filterKey
+    clearSelection()
+  }, [filterKey, clearSelection])
+
   const labels = React.useMemo<FilterLabelLookups>(
     () => ({
       colorNames: Object.fromEntries(Object.values(lookups.colors).map((c) => [c.slug, c.name_vi])),
@@ -79,9 +90,9 @@ export function Gallery({ total, lookups }: GalleryProps) {
       {panelOpen && (
         <aside
           aria-label="Bộ lọc"
-          className="sticky top-[calc(var(--spacing-topbar)+1rem)] hidden max-h-[calc(100dvh-var(--spacing-topbar)-2rem)] w-filter-panel shrink-0 self-start overflow-y-auto overscroll-contain rounded-lg border bg-surface px-4 py-3 lg:block"
+          className="sticky top-[calc(var(--spacing-topbar)+1rem)] hidden max-h-[calc(100dvh-var(--spacing-topbar)-2rem)] w-filter-panel shrink-0 self-start overflow-y-auto overscroll-contain rounded-lg border bg-surface lg:block"
         >
-          <FilterPanel api={filterApi} lookups={lookups} onCollapse={() => setPanelOpen(false)} />
+          <FilterSidebar api={filterApi} lookups={lookups} onCollapse={() => setPanelOpen(false)} />
         </aside>
       )}
 

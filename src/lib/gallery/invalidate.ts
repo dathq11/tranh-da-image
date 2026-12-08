@@ -9,5 +9,6 @@ export function invalidateLibrary(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: ["gallery-images"] }),
     queryClient.invalidateQueries({ queryKey: ["filter-facets"] }),
+    queryClient.invalidateQueries({ queryKey: ["gallery-count"] }),
   ])
 }

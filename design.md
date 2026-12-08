@@ -5,7 +5,7 @@
 ## 1. Nguyên tắc thiết kế
 
 1. **Trung tính để không làm sai màu đá.** Nền xám rất nhạt/trắng, không dùng nền màu đậm sau ảnh. Ảnh không áp filter, không bo quá 8px.
-2. **Tìm trước, xem sau.** Ô tìm kiếm và bộ lọc luôn trong tầm mắt; kết quả cập nhật ngay, không cần bấm "Áp dụng" (trừ trên mobile).
+2. **Tìm trước, xem sau.** Ô tìm kiếm và bộ lọc luôn trong tầm mắt; chọn bộ lọc xong bấm "Xem N kết quả" mới lọc (N đếm sẵn), cả desktop và mobile; riêng ô tìm kiếm lọc ngay khi gõ.
 3. **Máy gợi ý, người quyết.** Mọi giá trị do OCR/màu tự động điền đều có dấu hiệu nhận biết và sửa được bằng 1 click.
 4. **Hành động hàng loạt.** Chọn nhiều ảnh là thao tác hàng ngày, không phải tính năng ẩn.
 5. **Mật độ vừa đủ.** Người dùng là nhân viên văn phòng dùng desktop là chính; ưu tiên hiển thị nhiều ảnh trên 1 màn hình.
