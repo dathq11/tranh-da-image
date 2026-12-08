@@ -131,8 +131,7 @@ Thứ tự theo tần suất dùng (từ trên xuống). Gọn là chính:
    - Có swatch "Đa sắc/Vân mây".
 2. **Kích thước**
    - Chip preset nhỏ (lấy từ 8 kích thước xuất hiện nhiều nhất trong DB, kèm số lượng): `60×120 (84)` `120×240 (52)` …
-   - Dòng gập "Tuỳ chỉnh: rộng, cao, sai số" (tự mở khi link đã có các giá trị này) chứa:
-   - Hai cặp input: Rộng [min]–[max], Cao [min]–[max] (cm).
+   - Không lọc theo khoảng Rộng/Cao (đã bỏ theo yêu cầu khách). Khi đã chọn ít nhất 1 chip mới hiện thêm:
    - Sai số: segmented `Chính xác | ±2 | ±5 | ±10` cm.
    - Checkbox "Tính cả khi xoay (W×H ↔ H×W)" — mặc định bật.
 3. **Hướng:** segmented `Tất cả | Ngang | Dọc | Vuông` (icon hình chữ nhật minh hoạ).

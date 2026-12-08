@@ -23,13 +23,6 @@ function list(values: string[], names: Record<string, string> = {}, max = 2): st
   return labels.length > max ? `${labels.slice(0, max).join(", ")} +${labels.length - max}` : labels.join(", ")
 }
 
-function bound(min: number | null, max: number | null): string | null {
-  if (min !== null && max !== null) return `${n(min)}–${n(max)}`
-  if (min !== null) return `≥ ${n(min)}`
-  if (max !== null) return `≤ ${n(max)}`
-  return null
-}
-
 /** Chip text for an active filter group (design.md §5: `Màu: Xám, Trắng` `KT: 120×240 ±5`). */
 export function describeGroup(group: FilterGroup, filters: GalleryFilters, lookups: FilterLabelLookups): string {
   switch (group) {
@@ -40,13 +33,6 @@ export function describeGroup(group: FilterGroup, filters: GalleryFilters, looku
     case "size": {
       const tolerance = filters.tol > 0 ? ` ±${filters.tol}` : ""
       return `KT: ${list(filters.kt.map(formatSizeTarget))}${tolerance}`
-    }
-    case "range": {
-      const parts = [
-        bound(filters.wmin, filters.wmax) && `Rộng ${bound(filters.wmin, filters.wmax)}`,
-        bound(filters.hmin, filters.hmax) && `Cao ${bound(filters.hmin, filters.hmax)}`,
-      ].filter(Boolean)
-      return `${parts.join(", ")} cm`
     }
     case "o":
       return filters.o ? (ORIENTATION_LABELS[filters.o] ?? filters.o) : ""

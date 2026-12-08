@@ -98,23 +98,6 @@ export function sizeTargetsExpr(targets: SizeTarget[], tolerance: number, rotate
   return parts.size > 0 ? [...parts].join(",") : null
 }
 
-/** Rộng/Cao min–max. With rotation the bounds also match the swapped sides. */
-export function sizeRangeOps(
-  { wmin, wmax, hmin, hmax }: Pick<GalleryFilters, "wmin" | "wmax" | "hmin" | "hmax">,
-  rotate: boolean
-): FilterOp[] {
-  const width: Bounds = { min: wmin, max: wmax }
-  const height: Bounds = { min: hmin, max: hmax }
-  const normal = sizeConditions(width, height)
-  if (normal.length === 0) return []
-
-  const swapped = sizeConditions(height, width)
-  if (rotate && allOf(swapped) !== allOf(normal)) {
-    return [{ kind: "or", expr: `${allOf(normal)},${allOf(swapped)}` }]
-  }
-  return normal.map(({ column, operator, value }) => ({ kind: "filter", column, operator, value: String(value) }))
-}
-
 // ---------------------------------------------------------------------------
 // Dates (posted_at is a calendar date in Asia/Ho_Chi_Minh)
 // ---------------------------------------------------------------------------
@@ -164,7 +147,6 @@ export function buildFilterOps(filters: GalleryFilters, { today }: { today: stri
 
   const targets = sizeTargetsExpr(filters.kt, filters.tol, filters.rot)
   if (targets) ops.push({ kind: "or", expr: targets })
-  ops.push(...sizeRangeOps(filters, filters.rot))
   if (filters.nosize) ops.push({ kind: "or", expr: "size_w_cm.is.null,size_h_cm.is.null" })
 
   if (filters.o) ops.push({ kind: "filter", column: "orientation", operator: "eq", value: filters.o })

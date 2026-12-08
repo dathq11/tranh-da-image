@@ -9,7 +9,6 @@ import {
   pgInList,
   presetRange,
   resolveDateRange,
-  sizeRangeOps,
   sizeTargetsExpr,
   todayInVietnam,
   type FilterOp,
@@ -107,40 +106,6 @@ describe("buildFilterOps", () => {
 
     it("tolerance alone does nothing", () => {
       expect(build({ tol: 10 })).toEqual([])
-    })
-  })
-
-  describe("size ranges", () => {
-    const none = { wmin: null, wmax: null, hmin: null, hmax: null }
-
-    it("plain filters without rotation", () => {
-      expect(sizeRangeOps({ ...none, wmin: 100, hmax: 250 }, false)).toEqual([
-        filter("size_w_cm", "gte", "100"),
-        filter("size_h_cm", "lte", "250"),
-      ])
-    })
-
-    it("rotation also accepts swapped sides", () => {
-      expect(sizeRangeOps({ ...none, wmin: 100, wmax: 130 }, true)).toEqual([
-        {
-          kind: "or",
-          expr: "and(size_w_cm.gte.100,size_w_cm.lte.130),and(size_h_cm.gte.100,size_h_cm.lte.130)",
-        },
-      ])
-    })
-
-    it("single bound with rotation", () => {
-      expect(sizeRangeOps({ ...none, hmin: 200 }, true)).toEqual([
-        { kind: "or", expr: "size_h_cm.gte.200,size_w_cm.gte.200" },
-      ])
-    })
-
-    it("identical bounds on both sides need no rotation branch", () => {
-      expect(sizeRangeOps({ wmin: 50, wmax: 60, hmin: 50, hmax: 60 }, true)).toHaveLength(4)
-    })
-
-    it("no bounds → nothing", () => {
-      expect(sizeRangeOps(none, true)).toEqual([])
     })
   })
 

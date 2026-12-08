@@ -41,8 +41,6 @@ describe("URL parsers", () => {
   it("ignore unknown literals and bad numbers", () => {
     expect(filterParsers.o.parse("xeo")).toBeNull()
     expect(filterParsers.tol.parse("3")).toBeNull()
-    expect(filterParsers.wmin.parse("-5")).toBeNull()
-    expect(filterParsers.wmin.parse("120")).toBe(120)
   })
 
   it("defaults: rotation on, tolerance exact, any color", () => {
@@ -57,8 +55,8 @@ describe("filter groups", () => {
     expect(activeGroups(EMPTY_FILTERS)).toEqual([])
     expect(activeGroups({ ...EMPTY_FILTERS, cm: "all", tol: 5, rot: false })).toEqual([])
     expect(
-      activeGroups({ ...EMPTY_FILTERS, q: "td", colors: ["xam"], wmin: 10, d: "7d", nosize: true })
-    ).toEqual(["q", "colors", "range", "date", "nosize"])
+      activeGroups({ ...EMPTY_FILTERS, q: "td", colors: ["xam"], kt: [{ w: 60, h: 120 }], d: "7d", nosize: true })
+    ).toEqual(["q", "colors", "size", "date", "nosize"])
   })
 
   it("clearing a group also resets its modifiers", () => {

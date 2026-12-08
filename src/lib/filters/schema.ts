@@ -3,7 +3,6 @@ import {
   createParser,
   parseAsArrayOf,
   parseAsBoolean,
-  parseAsFloat,
   parseAsNumberLiteral,
   parseAsString,
   parseAsStringLiteral,
@@ -86,15 +85,6 @@ export function parseIsoDay(value: string): string | null {
 
 const isoDayParser = createParser({ parse: parseIsoDay, serialize: (value: string) => value })
 
-/** Size bound in cm; out-of-range values are dropped rather than clamped. */
-const cmParser = createParser({
-  parse: (value: string) => {
-    const parsed = parseAsFloat.parse(value)
-    return parsed !== null && parsed >= 0 && parsed <= SIZE_MAX_CM ? parsed : null
-  },
-  serialize: (value: number) => String(value),
-})
-
 /** Short URL keys: links get pasted into Zalo, keep them readable. */
 export const filterParsers = {
   q: parseAsString.withDefault(""),
@@ -103,10 +93,6 @@ export const filterParsers = {
   kt: parseAsArrayOf(sizeTargetParser).withDefault([]),
   tol: parseAsNumberLiteral(TOLERANCES).withDefault(0),
   rot: parseAsBoolean.withDefault(true),
-  wmin: cmParser,
-  wmax: cmParser,
-  hmin: cmParser,
-  hmax: cmParser,
   o: parseAsStringLiteral(ORIENTATIONS),
   d: parseAsStringLiteral(DATE_PRESETS),
   from: isoDayParser,
@@ -124,10 +110,6 @@ export type GalleryFilters = {
   kt: SizeTarget[]
   tol: Tolerance
   rot: boolean
-  wmin: number | null
-  wmax: number | null
-  hmin: number | null
-  hmax: number | null
   o: Orientation | null
   d: DatePreset | null
   from: string | null
@@ -145,10 +127,6 @@ export const EMPTY_FILTERS: GalleryFilters = {
   kt: [],
   tol: 0,
   rot: true,
-  wmin: null,
-  wmax: null,
-  hmin: null,
-  hmax: null,
   o: null,
   d: null,
   from: null,
@@ -160,7 +138,7 @@ export const EMPTY_FILTERS: GalleryFilters = {
 }
 
 /** Filter groups, used for the "Bộ lọc (N)" badge and per-chip removal. */
-export const FILTER_GROUPS = ["q", "colors", "size", "range", "o", "date", "type", "tags", "nosize", "nocolor"] as const
+export const FILTER_GROUPS = ["q", "colors", "size", "o", "date", "type", "tags", "nosize", "nocolor"] as const
 export type FilterGroup = (typeof FILTER_GROUPS)[number]
 
 /** URL keys reset when a group is removed. Modifiers (cm, tol, rot) only matter with their group. */
@@ -168,7 +146,6 @@ export const GROUP_KEYS: Record<FilterGroup, (keyof GalleryFilters)[]> = {
   q: ["q"],
   colors: ["colors", "cm"],
   size: ["kt", "tol"],
-  range: ["wmin", "wmax", "hmin", "hmax"],
   o: ["o"],
   date: ["d", "from", "to"],
   type: ["type"],
@@ -182,7 +159,6 @@ export function activeGroups(filters: GalleryFilters): FilterGroup[] {
     q: filters.q.trim() !== "",
     colors: filters.colors.length > 0,
     size: filters.kt.length > 0,
-    range: [filters.wmin, filters.wmax, filters.hmin, filters.hmax].some((v) => v !== null),
     o: filters.o !== null,
     date: filters.d !== null || filters.from !== null || filters.to !== null,
     type: filters.type.length > 0,

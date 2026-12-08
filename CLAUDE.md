@@ -173,7 +173,7 @@ create table profiles (
 3. **Bộ lọc** (xem chi tiết UI ở `design.md`):
    - Tìm nhanh theo mã/tiêu đề/ghi chú (debounce 250ms).
    - Màu: chọn nhiều, chế độ **Có bất kỳ** (`&&`) / **Có tất cả** (`@>`).
-   - Kích thước: chọn nhanh preset phổ biến (chip) + khoảng Rộng/Cao min–max + **sai số ±cm** + tuỳ chọn "cho phép xoay" (khớp cả W×H và H×W).
+   - Kích thước: chọn nhanh preset phổ biến (chip) + **sai số ±cm** + tuỳ chọn "cho phép xoay" (khớp cả W×H và H×W). Không có ô lọc khoảng Rộng/Cao (khách không cần).
    - Hướng: Ngang / Dọc / Vuông.
    - Ngày đăng: hôm nay, 7 ngày, 30 ngày, tuỳ chọn khoảng.
    - Loại đá, tag.

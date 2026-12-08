@@ -18,10 +18,6 @@ describe("describeGroup", () => {
     expect(label("size", { kt: [{ w: 60.5, h: 120 }] })).toBe("KT: 60,5×120")
   })
 
-  it("ranges", () => {
-    expect(label("range", { wmin: 100, wmax: 130, hmin: 200 })).toBe("Rộng 100–130, Cao ≥ 200 cm")
-  })
-
   it("dates", () => {
     expect(label("date", { d: "30d" })).toBe("30 ngày")
     expect(label("date", { from: "2026-01-02", to: "2026-02-03" })).toBe("02/01/2026 – 03/02/2026")
