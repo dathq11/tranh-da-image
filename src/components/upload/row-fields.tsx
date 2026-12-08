@@ -334,7 +334,10 @@ export function RowStatus({ row, onRetry }: { row: ReviewRow; onRetry: () => voi
           Đang đọc…
         </span>
       ) : (
-        <span className="text-sm text-foreground">Sẵn sàng</span>
+        <span className="flex items-center gap-1.5 text-sm text-foreground">
+          <span aria-hidden className="size-2 shrink-0 rounded-full bg-success" />
+          Sẵn sàng
+        </span>
       )
   }
 }
