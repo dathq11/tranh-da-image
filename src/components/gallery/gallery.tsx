@@ -12,7 +12,7 @@ import { FilterSidebar } from "@/components/filters/filter-sidebar"
 import { NoResults } from "@/components/filters/no-results"
 import { useGalleryFilters } from "@/components/filters/use-gallery-filters"
 import { GallerySkeleton } from "@/components/gallery/gallery-skeleton"
-import { GalleryToolbar } from "@/components/gallery/gallery-toolbar"
+import { GalleryToolbar, ResultBar } from "@/components/gallery/gallery-toolbar"
 import { ImageGrid } from "@/components/gallery/image-grid"
 import { ImageTable } from "@/components/gallery/image-table"
 import { useGalleryImages } from "@/components/gallery/use-gallery-images"
@@ -109,6 +109,14 @@ export function Gallery({ total, lookups }: GalleryProps) {
               )}
             </>
           }
+          sort={sort}
+          onSortChange={showSort}
+          prefs={prefs}
+          onPrefsChange={updatePrefs}
+        />
+        <ActiveFilterChips api={filterApi} labels={labels} />
+        <ResultBar
+          total={resultCount ?? 0}
           selectAll={
             prefs.view === "grid" && images.length > 0 ? (
               <GridSelectAll
@@ -119,13 +127,7 @@ export function Gallery({ total, lookups }: GalleryProps) {
               />
             ) : null
           }
-          total={resultCount ?? 0}
-          sort={sort}
-          onSortChange={showSort}
-          prefs={prefs}
-          onPrefsChange={updatePrefs}
         />
-        <ActiveFilterChips api={filterApi} labels={labels} />
 
         {query.isError && (
           <Alert>

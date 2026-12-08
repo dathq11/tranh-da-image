@@ -4,14 +4,12 @@ import { columnsFor, rowCount } from "@/lib/gallery/grid-layout"
 
 describe("columnsFor", () => {
   it("fits as many minimum-width cells as possible on desktop", () => {
-    // 1100px content, 12px gap: S=160 → 6, M=220 → 4, L=300 → 3
-    expect(columnsFor(1100, "S", 12)).toBe(6)
+    // 1100px content, 12px gap: M (Nhỏ)=220 → 4, L (Lớn)=300 → 3
     expect(columnsFor(1100, "M", 12)).toBe(4)
     expect(columnsFor(1100, "L", 12)).toBe(3)
   })
 
-  it("keeps two columns on phones for S and M", () => {
-    expect(columnsFor(328, "S", 12)).toBe(2)
+  it("keeps two columns on phones for Nhỏ", () => {
     expect(columnsFor(328, "M", 12)).toBe(2)
   })
 

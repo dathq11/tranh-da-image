@@ -1,17 +1,21 @@
-export const THUMB_SIZES = ["S", "M", "L"] as const
+/**
+ * Two sizes: on phones a third ("S") looked the same as "M" (both keep two columns), so it was
+ * dropped. "M" = Nhỏ (2 columns on phones), "L" = Lớn (1 column on phones).
+ */
+export const THUMB_SIZES = ["M", "L"] as const
 export type ThumbSize = (typeof THUMB_SIZES)[number]
 
 /** design.md §4.1: minimum cell width per size. */
-export const THUMB_MIN_WIDTH: Record<ThumbSize, number> = { S: 160, M: 220, L: 300 }
+export const THUMB_MIN_WIDTH: Record<ThumbSize, number> = { M: 220, L: 300 }
 
-export const THUMB_SIZE_LABELS: Record<ThumbSize, string> = { S: "Nhỏ", M: "Vừa", L: "Lớn" }
+export const THUMB_SIZE_LABELS: Record<ThumbSize, string> = { M: "Nhỏ", L: "Lớn" }
 
-/** Below this container width we are on a phone and keep at least 2 columns (except L). */
+/** Below this container width we are on a phone and keep at least 2 columns (except Lớn). */
 const PHONE_MAX_WIDTH = 600
 
 /**
  * Number of grid columns that fit `width` with cells of at least the size's
- * minimum width. Phones keep two columns for S/M so more stones fit on screen;
+ * minimum width. Phones keep two columns for Nhỏ so more stones fit on screen;
  * L may drop to one large column.
  */
 export function columnsFor(width: number, size: ThumbSize, gap: number): number {

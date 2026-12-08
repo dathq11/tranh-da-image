@@ -17,7 +17,7 @@ type GridSelectAllProps = Pick<GallerySelection, "headerState" | "toggleAllVisib
 export function GridSelectAll({ headerState, toggleAllVisible, loaded, total }: GridSelectAllProps) {
   const partial = loaded < total
   return (
-    <Label className="h-10 cursor-pointer gap-2 rounded-md border bg-surface px-3 text-sm font-normal">
+    <Label className="h-8 cursor-pointer gap-2 text-sm font-normal">
       <Checkbox
         checked={headerState === "all"}
         indeterminate={headerState === "some"}

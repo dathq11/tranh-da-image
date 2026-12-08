@@ -21,7 +21,8 @@ export type TableColumnId = (typeof TABLE_COLUMN_IDS)[number]
 
 const viewPrefsSchema = z.object({
   view: z.enum(["grid", "table"]),
-  thumbSize: z.enum(THUMB_SIZES),
+  // "S" was removed; read it as Nhỏ ("M") instead of resetting every preference.
+  thumbSize: z.preprocess((size) => (size === "S" ? "M" : size), z.enum(THUMB_SIZES)),
   fill: z.boolean(),
   density: z.enum(["compact", "normal"]),
   // Drop ids of columns that no longer exist (e.g. "tags") instead of resetting every preference.

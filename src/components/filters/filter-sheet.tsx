@@ -1,6 +1,7 @@
 "use client"
 
 import { SlidersHorizontalIcon } from "lucide-react"
+import * as React from "react"
 
 import { FilterPanel } from "@/components/filters/filter-panel"
 import { applyLabel } from "@/components/filters/filter-sidebar"
@@ -26,12 +27,14 @@ type FilterSheetProps = {
 }
 
 /**
- * < lg: FilterPanel slides in from the left, "Bộ lọc (N)" trigger and a
+ * < lg: FilterPanel in a bottom sheet (up to 90dvh, scrolls inside), "Bộ lọc (N)" trigger and a
  * "Xem N kết quả" footer (design.md §3). Picks only apply when that button is pressed;
  * closing the sheet another way drops them.
  */
 export function FilterSheet({ api, lookups, total }: FilterSheetProps) {
   const count = api.groups.length
+  // Focus the sheet itself, not the search box: on phones that would pop the keyboard at once.
+  const contentRef = React.useRef<HTMLDivElement>(null)
 
   return (
     <Sheet>
@@ -39,7 +42,12 @@ export function FilterSheet({ api, lookups, total }: FilterSheetProps) {
         <SlidersHorizontalIcon aria-hidden />
         Bộ lọc{count > 0 && <span className="tabular">({count})</span>}
       </SheetTrigger>
-      <SheetContent side="left" className="flex w-[min(22rem,90vw)] flex-col gap-0 p-0">
+      <SheetContent
+        ref={contentRef}
+        side="bottom"
+        initialFocus={contentRef}
+        className="flex max-h-[90dvh] flex-col gap-0 rounded-t-2xl p-0 outline-none"
+      >
         <SheetHeader className="border-b">
           <SheetTitle>Bộ lọc</SheetTitle>
           <SheetDescription className="sr-only">Lọc ảnh theo màu, kích thước, ngày đăng…</SheetDescription>
@@ -55,7 +63,7 @@ function SheetBody({ api, lookups, total }: FilterSheetProps) {
   const draft = useFilterDraft(api)
   return (
     <>
-      <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
         <FilterPanel draft={draft} lookups={lookups} />
       </div>
       <SheetFooter className="flex-row gap-2 border-t pb-safe">

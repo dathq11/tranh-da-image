@@ -80,14 +80,15 @@ Màu nhấn **không** dùng đỏ/vàng/nâu đậm để tránh lẫn với m�
 ```
 
 - Breakpoints: `sm 640`, `md 768`, `lg 1024`, `xl 1280`, `2xl 1536`.
-- **≥ lg:** FilterPanel cố định bên trái. **< lg:** FilterPanel thành Sheet trượt từ trái, nút "Bộ lọc (3)" trên toolbar, có nút "Xem 128 kết quả" ở đáy sheet.
+- **≥ lg:** FilterPanel cố định bên trái. **< lg:** FilterPanel thành **bottom sheet** (cao tối đa 90dvh, cuộn bên trong, không tự focus ô tìm để khỏi bật bàn phím), nút "Bộ lọc (3)" trên toolbar, có nút "Xem 128 kết quả" ở đáy sheet.
+- Toolbar thư viện 3 hàng: (1) **lọc & hiển thị** — `Bộ lọc (N)` · Sắp xếp ▾ (điện thoại: chiếm phần còn lại) · [Lưới | Bảng] · ⚙ tuỳ chọn; (2) chip lọc đang áp dụng + "Xoá lọc"; (3) **"150 ảnh"** bên trái · **☐ Chọn tất cả (48 ảnh đã tải)** bên phải (chỉ ở Lưới).
 - Sidebar nav chỉ icon + tooltip ở `lg`, mở rộng 220px ở `2xl`.
 - **< lg (mobile/tablet):** ẩn sidebar, thay bằng **bottom nav** 4 mục (Thư viện, Tải lên, Chia sẻ, Cài đặt) có safe-area; topbar gọn: logo + nút tìm (mở Command) + avatar. SelectionBar nằm ngay trên bottom nav.
 
 ## 4. Màn Thư viện ảnh (màn chính)
 
 ### 4.1 Grid view (mặc định)
-- Lưới responsive, slider "Cỡ ảnh" 3 mức: S (160px), M (220px), L (300px) chiều rộng tối thiểu ô.
+- Lưới responsive, "Cỡ ảnh" 2 mức (segmented trong ⚙): **Nhỏ** (ô tối thiểu 220px; điện thoại 2 cột) và **Lớn** (300px; điện thoại 1 cột). Mức S cũ đã bỏ vì trên điện thoại trông y hệt mức giữa; ai đã lưu S sẽ được đọc thành Nhỏ.
 - Ảnh giữ tỉ lệ thật trong khung vuông `object-contain` trên nền `--surface-muted` (để không cắt mất phần tranh), có tuỳ chọn "Lấp đầy ô" (`object-cover`).
 - **ImageCard:**
   ```
