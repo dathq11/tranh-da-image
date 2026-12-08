@@ -67,7 +67,7 @@
 ## 7. Upload, OCR, màu
 
 - Validate file ở **cả client và server**: MIME thật (đọc magic bytes), dung lượng ≤ 25MB, số lượng ≤ 200/lần.
-- HEIC → chuyển sang JPEG ở server bằng sharp. Giữ ảnh gốc, xoá EXIF GPS trước khi lưu.
+- Bản "gốc" lưu trữ: sharp thu về tối đa **3000px** cạnh dài, **JPEG q85** (mọi định dạng, kể cả HEIC/PNG/WebP; nền trong suốt → trắng), xoá EXIF/GPS. Không giữ file gốc nặng từ máy ảnh.
 - Thumbnail và medium tạo ở server (sharp, WebP, quality 80). Không tin kích thước pixel do client gửi.
 - OCR và trích màu chạy trong **Web Worker**, tối đa 3 ảnh song song, không block UI.
 - OCR/màu chỉ **gợi ý**: lỗi OCR không được chặn việc lưu ảnh. Ghi `ocr_status`, `ocr_confidence`.

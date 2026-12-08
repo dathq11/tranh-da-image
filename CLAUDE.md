@@ -184,7 +184,7 @@ create table profiles (
    - Với mỗi ảnh, chạy song song (giới hạn 3 worker): trích màu → OCR → parse kích thước → điền gợi ý.
    - Bảng review: mỗi dòng 1 ảnh, sửa được Mã/Màu/Kích thước/Loại/Mô tả/Ngày đăng. Ô do máy gợi ý chỉ được điền sẵn (không badge, không %).
    - "Áp dụng cho các dòng đã chọn" (vd cùng loại đá, cùng ngày).
-   - Lưu: upload ảnh gốc → server tạo thumb/medium bằng sharp → insert DB. Có progress theo từng ảnh, retry khi lỗi.
+   - Lưu: upload ảnh → server dùng sharp nén bản gốc lưu trữ (≤3000px, JPEG q85) + tạo thumb/medium → insert DB. Có progress theo từng ảnh, retry khi lỗi.
 5. **Chi tiết ảnh:** xem lớn (zoom), sửa thông tin, tải ảnh gốc, copy ảnh vào clipboard, "Ảnh tương tự" (cùng màu + kích thước gần).
 6. **Chọn nhiều & gửi khách:** checkbox trên card/row, thanh SelectionBar dính đáy: **Tải ZIP**, **Copy link chia sẻ**, **Copy ảnh** (1 ảnh), Bỏ chọn. "Chọn tất cả" (cả Grid và Table) chỉ chọn ảnh đã tải theo bộ lọc hiện tại. Áp dụng/sửa/xoá bộ lọc thì **bỏ chọn hết**.
 7. **Link chia sẻ:** tạo `/s/[token]` có hạn dùng, trang khách xem gallery đẹp, tải từng ảnh hoặc ZIP (nếu cho phép). Trang quản lý link: thu hồi, gia hạn, xem lượt xem.

@@ -9,6 +9,9 @@ import type { AcceptedMime } from "@/lib/image/sniff"
 const DERIVATIVE_QUALITY = 80
 export const THUMB_PX = 400
 export const MEDIUM_PX = 1600
+/** Stored "original": long side capped at 3000px, JPEG q85 (~1 MB) — sharp enough to zoom and print A4. */
+export const ORIGINAL_MAX_PX = 3000
+const ORIGINAL_QUALITY = 85
 /** Refuse decompression bombs: 120 MP is well above any phone camera. */
 const MAX_INPUT_PIXELS = 120_000_000
 
@@ -33,14 +36,15 @@ export class ImageDecodeError extends Error {
 /**
  * Server-side processing (rule.md §7):
  * - applies EXIF orientation, then drops all metadata (GPS included); ICC profile kept so colours stay true;
- * - keeps full resolution for the original; HEIC becomes JPEG;
+ * - the stored original is capped at 3000px and always re-encoded as JPEG q85 (PNG/WebP/HEIC included;
+ *   transparency is flattened on white) so downloads and ZIPs stay light on phones;
  * - builds 1600px and 400px WebP plus a blurhash. Pixel sizes come from the decoded image, never the client.
  */
 export async function processImage(input: Buffer, mime: AcceptedMime): Promise<ProcessedImage> {
   const source = () => sharp(input, { failOn: "error", limitInputPixels: MAX_INPUT_PIXELS }).rotate().keepIccProfile()
 
   try {
-    const original = await encodeOriginal(source(), mime)
+    const original = await encodeOriginal(source())
     const { width, height } = original
 
     const [medium, thumb, blurhash] = await Promise.all([
@@ -62,15 +66,13 @@ export async function processImage(input: Buffer, mime: AcceptedMime): Promise<P
   }
 }
 
-async function encodeOriginal(image: Sharp, mime: AcceptedMime) {
-  const encoded =
-    mime === "image/png"
-      ? { pipeline: image.png({ compressionLevel: 6 }), mime: "image/png", ext: "png" }
-      : mime === "image/webp"
-        ? { pipeline: image.webp({ quality: 92 }), mime: "image/webp", ext: "webp" }
-        : { pipeline: image.jpeg({ quality: 92, mozjpeg: true }), mime: "image/jpeg", ext: "jpg" }
-  const { data, info } = await encoded.pipeline.toBuffer({ resolveWithObject: true })
-  return { buffer: data, mime: encoded.mime, ext: encoded.ext, width: info.width, height: info.height }
+async function encodeOriginal(image: Sharp) {
+  const { data, info } = await image
+    .resize({ width: ORIGINAL_MAX_PX, height: ORIGINAL_MAX_PX, fit: "inside", withoutEnlargement: true })
+    .flatten({ background: "#ffffff" })
+    .jpeg({ quality: ORIGINAL_QUALITY, mozjpeg: true })
+    .toBuffer({ resolveWithObject: true })
+  return { buffer: data, mime: "image/jpeg", ext: "jpg", width: info.width, height: info.height }
 }
 
 async function toWebp(image: Sharp, size: number): Promise<ProcessedFile> {

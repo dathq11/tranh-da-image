@@ -1,7 +1,7 @@
 import sharp from "sharp"
 import { describe, expect, it } from "vitest"
 
-import { ImageDecodeError, MEDIUM_PX, THUMB_PX, processImage } from "@/lib/image/process"
+import { ImageDecodeError, MEDIUM_PX, ORIGINAL_MAX_PX, THUMB_PX, processImage } from "@/lib/image/process"
 
 /** 3000×2000 JPEG whose EXIF says "rotate 90°" and carries GPS. */
 async function phoneJpeg() {
@@ -35,11 +35,20 @@ describe("processImage", () => {
     expect(result.blurhash).toMatch(/^[0-9A-Za-z#$%*+,\-.:;=?@[\]^_{|}~]{20,}$/)
   })
 
-  it("keeps PNG as PNG and never enlarges small images", async () => {
+  it("stores PNG as JPEG and never enlarges small images", async () => {
     const png = await sharp({ create: { width: 300, height: 200, channels: 4, background: "#888" } }).png().toBuffer()
     const result = await processImage(png, "image/png")
-    expect(result.original.ext).toBe("png")
+    expect([result.original.ext, result.original.mime]).toEqual(["jpg", "image/jpeg"])
+    expect((await sharp(result.original.buffer).metadata()).width).toBe(300)
     expect((await sharp(result.medium.buffer).metadata()).width).toBe(300)
+  })
+
+  it("caps the stored original at 3000px on the long side", async () => {
+    const big = await sharp({ create: { width: 6000, height: 4000, channels: 3, background: "#a98" } }).jpeg().toBuffer()
+    const result = await processImage(big, "image/jpeg")
+    expect([result.width, result.height]).toEqual([ORIGINAL_MAX_PX, 2000])
+    const meta = await sharp(result.original.buffer).metadata()
+    expect([meta.format, meta.width, meta.height]).toEqual(["jpeg", ORIGINAL_MAX_PX, 2000])
   })
 
   it("wraps decode failures", async () => {
