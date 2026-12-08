@@ -6,7 +6,7 @@ import type { GalleryFiltersApi } from "@/components/filters/use-gallery-filters
 import { Button } from "@/components/ui/button"
 import { describeGroup, type FilterLabelLookups } from "@/lib/filters/describe"
 
-/** design.md §5: `Màu: Xám, Trắng ✕` `KT: 120×240 ±5 ✕` `30 ngày ✕` · Xoá tất cả. */
+/** design.md §5: `Màu: Xám, Trắng ✕` `KT: 120×240 ✕` `30 ngày ✕` · Xoá lọc. */
 export function ActiveFilterChips({ api, labels }: { api: GalleryFiltersApi; labels: FilterLabelLookups }) {
   const { groups, filters, clearGroup, clearAll } = api
   if (groups.length === 0) return null
@@ -32,7 +32,7 @@ export function ActiveFilterChips({ api, labels }: { api: GalleryFiltersApi; lab
       })}
       <li>
         <Button variant="link" size="sm" onClick={clearAll}>
-          Xoá tất cả
+          Xoá lọc
         </Button>
       </li>
     </ul>

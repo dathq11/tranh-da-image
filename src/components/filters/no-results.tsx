@@ -49,7 +49,7 @@ export function NoResults({ api, labels }: { api: GalleryFiltersApi; labels: Fil
               Xoá bộ lọc màu
             </Button>
           )}
-          <Button onClick={clearAll}>Xoá tất cả bộ lọc</Button>
+          <Button onClick={clearAll}>Xoá lọc</Button>
         </EmptyContent>
       )}
     </Empty>

@@ -5,7 +5,7 @@
 ## 1. Nguyên tắc thiết kế
 
 1. **Trung tính để không làm sai màu đá.** Nền xám rất nhạt/trắng, không dùng nền màu đậm sau ảnh. Ảnh không áp filter, không bo quá 8px.
-2. **Tìm trước, xem sau.** Ô tìm kiếm và bộ lọc luôn trong tầm mắt; chọn bộ lọc xong bấm "Xem N kết quả" mới lọc (N đếm sẵn), cả desktop và mobile; kể cả ô tìm kiếm trong panel (Enter = Xem kết quả). Chip ✕ và "Xoá tất cả" ngoài panel áp dụng ngay.
+2. **Tìm trước, xem sau.** Ô tìm kiếm và bộ lọc luôn trong tầm mắt; chọn bộ lọc xong bấm "Xem N kết quả" mới lọc (N đếm sẵn), cả desktop và mobile; kể cả ô tìm kiếm trong panel (Enter = Xem kết quả). Chip ✕ và "Xoá lọc" ngoài panel áp dụng ngay.
 3. **Máy gợi ý, người quyết.** Mọi giá trị do OCR/màu tự động điền đều có dấu hiệu nhận biết và sửa được bằng 1 click.
 4. **Hành động hàng loạt.** Chọn nhiều ảnh là thao tác hàng ngày, không phải tính năng ẩn.
 5. **Mật độ vừa đủ.** Người dùng là nhân viên văn phòng dùng desktop là chính; ưu tiên hiển thị nhiều ảnh trên 1 màn hình.
@@ -66,7 +66,7 @@ Màu nhấn **không** dùng đỏ/vàng/nâu đậm để tránh lẫn với m�
 ┌──────────────────────────────────────────────────────────────────┐
 │ Topbar: Logo | [🔍 Tìm mã, tên, mô tả…  ⌘K ]   [+ Tải ảnh lên] 👤 │
 ├────────────┬─────────────────────────────────────────────────────┤
-│ Sidebar    │ Toolbar: 1.248 ảnh · [chip filter…] Xoá tất cả       │
+│ Sidebar    │ Toolbar: 1.248 ảnh · [chip filter…] Xoá lọc          │
 │ (nav 64px  │          Sắp xếp ▾      [⊞ Lưới | ☰ Bảng]  Cỡ ảnh ─○─ │
 │  thu gọn)  ├───────────────┬─────────────────────────────────────┤
 │ • Thư viện │ FilterPanel   │  Kết quả (Grid hoặc Table)           │
@@ -121,7 +121,7 @@ Màu nhấn **không** dùng đỏ/vàng/nâu đậm để tránh lẫn với m�
 ## 5. FilterPanel
 
 Thứ tự theo tần suất dùng (từ trên xuống). Gọn là chính:
-- Đầu panel (desktop): `Bộ lọc (N)` · `Xoá lọc` · nút **Thu gọn/Mở rộng tất cả nhóm** · nút **Ẩn bộ lọc** (ẩn cả panel, lưới ảnh rộng ra; mở lại bằng nút `Bộ lọc (N)` trên toolbar). Trạng thái ẩn/hiện nhớ trong localStorage. Trên điện thoại (Sheet) chỉ có nút thu gọn/mở rộng cạnh ô tìm.
+- Đầu panel (desktop): `Bộ lọc (N)` · nút **Thu gọn/Mở rộng tất cả nhóm** · nút **Ẩn bộ lọc** (ẩn cả panel, lưới ảnh rộng ra; mở lại bằng nút `Bộ lọc (N)` trên toolbar). Trạng thái ẩn/hiện nhớ trong localStorage. Trên điện thoại (Sheet) chỉ có nút thu gọn/mở rộng cạnh ô tìm.
 - Mỗi nhóm thu gọn được, nhớ trạng thái; mặc định chỉ mở **Màu sắc** và **Kích thước**.
 - Nhóm đang thu gọn mà có lọc thì hiện giá trị ngay trên dòng tiêu đề (vd `Màu sắc   Trắng, Xám`).
 
@@ -145,7 +145,7 @@ Mỗi option hiển thị **số lượng kết quả** (facet count) khi khả 
 
 Không có bộ lọc Tag (tag đã thành "Mô tả", tìm bằng ô search) và không có bộ lọc Hướng (đã bỏ); hướng Ngang/Dọc/Vuông vẫn hiện như thông tin trên thẻ, bảng và trang chi tiết.
 
-**ActiveFilterChips** trên toolbar: `Màu: Xám, Trắng ✕` `KT: 120×240 ✕` `Rộng 100–150 cm ✕` `30 ngày ✕` · `Xoá tất cả`.
+**ActiveFilterChips** trên toolbar: `Màu: Xám, Trắng ✕` `KT: 120×240 ✕` `Rộng 100–150 cm ✕` `30 ngày ✕` · `Xoá lọc`.
 
 ## 6. Màn Tải ảnh lên
 

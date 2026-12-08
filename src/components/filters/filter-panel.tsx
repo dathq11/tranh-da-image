@@ -123,7 +123,7 @@ export function FilterPanel({ draft, lookups, onCollapse }: FilterPanelProps) {
           <SearchFilter value={filters.q} setFilters={setFilters} onEnter={(q) => draft.apply({ q })} />
         </>
       ) : (
-        // In the sheet the title and "Xoá tất cả" live in its header and footer.
+        // In the sheet the title and "Làm mới" live in its header and footer.
         <div className="flex items-center gap-1">
           <div className="min-w-0 flex-1">
             <SearchFilter value={filters.q} setFilters={setFilters} onEnter={(q) => draft.apply({ q })} />
