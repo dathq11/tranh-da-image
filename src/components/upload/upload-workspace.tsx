@@ -247,9 +247,13 @@ export function UploadWorkspace({ colors, stoneTypes }: UploadWorkspaceProps) {
         })}
       </ul>
 
-      {/* Primary action bottom-right (design.md §6); above the bottom nav on mobile. */}
-      <div className="sticky bottom-[calc(var(--spacing-bottom-nav)+env(safe-area-inset-bottom))] z-30 -mx-4 -mb-4 border-t bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:-mb-6 sm:px-6 lg:bottom-0">
-        <div className="flex flex-wrap items-center justify-end gap-3">
+      {/* Keeps the last row clear of the fixed action bar below. */}
+      <div aria-hidden className="h-20" />
+
+      {/* Primary action bottom-right (design.md §6): always pinned to the bottom of the screen,
+          beside the sidebar on desktop and above the bottom nav on mobile. */}
+      <div className="fixed inset-x-0 bottom-[calc(var(--spacing-bottom-nav)+env(safe-area-inset-bottom))] z-30 border-t bg-surface/95 backdrop-blur lg:bottom-0 lg:left-sidebar-rail 2xl:left-sidebar-wide">
+        <div className="mx-auto flex w-full max-w-screen-2xl flex-wrap items-center justify-end gap-3 px-4 py-3 sm:px-6">
           <p className="mr-auto text-sm text-muted-foreground tabular" aria-live="polite">
             {rows.length - unsaved.length > 0 && `Đã lưu ${rows.length - unsaved.length}/${rows.length}`}
             {reading > 0 && `${rows.length - unsaved.length > 0 ? " · " : ""}Đang đọc ${reading} ảnh…`}
