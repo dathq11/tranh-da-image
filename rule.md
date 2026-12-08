@@ -66,13 +66,13 @@
 
 ## 7. Upload, OCR, màu
 
-- Validate file ở **cả client và server**: MIME thật (đọc magic bytes), dung lượng ≤ 25MB, số lượng ≤ 50/lần.
+- Validate file ở **cả client và server**: MIME thật (đọc magic bytes), dung lượng ≤ 25MB, số lượng ≤ 200/lần.
 - HEIC → chuyển sang JPEG ở server bằng sharp. Giữ ảnh gốc, xoá EXIF GPS trước khi lưu.
 - Thumbnail và medium tạo ở server (sharp, WebP, quality 80). Không tin kích thước pixel do client gửi.
 - OCR và trích màu chạy trong **Web Worker**, tối đa 3 ảnh song song, không block UI.
 - OCR/màu chỉ **gợi ý**: lỗi OCR không được chặn việc lưu ảnh. Ghi `ocr_status`, `ocr_confidence`.
 - `parse-size.ts` và `match-color.ts` là hàm thuần (pure), có unit test với ≥ 20 case thực tế (bao gồm OCR đọc nhầm `O`→`0`, `l`→`1`, có/không đơn vị, mm/m/cm).
-- AI vision OCR (OpenAI, `src/lib/ocr/ai-vision.ts`): gọi từ server, giới hạn 100 request/phút/user (đủ 2 lượt 50 ảnh; vượt thì client tự dùng Tesseract), ảnh gửi đi là JPEG đã resize ≤ 1280px, prompt yêu cầu trả **JSON** và validate bằng zod. Không gửi ảnh khi feature flag tắt.
+- AI vision OCR (OpenAI, `src/lib/ocr/ai-vision.ts`): gọi từ server, giới hạn 300 request/phút/user (đủ 1 lượt 200 ảnh; vượt thì client tự dùng Tesseract), ảnh gửi đi là JPEG đã resize ≤ 1280px, prompt yêu cầu trả **JSON** và validate bằng zod. Không gửi ảnh khi feature flag tắt.
 
 ## 8. Bảo mật
 

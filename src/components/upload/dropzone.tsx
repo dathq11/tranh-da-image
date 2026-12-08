@@ -76,7 +76,7 @@ export function Dropzone({ onFiles, compact = false }: DropzoneProps) {
         </Button>
       </p>
       <p className="text-sm text-muted-foreground">
-        JPG, PNG, HEIC, WebP · tối đa 50 ảnh, 25MB/ảnh
+        JPG, PNG, HEIC, WebP · tối đa 200 ảnh, 25MB/ảnh
         <span className="hidden lg:inline">
           {" "}
           · dán ảnh bằng <Kbd>Ctrl</Kbd> <Kbd>V</Kbd>

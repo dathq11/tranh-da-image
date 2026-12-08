@@ -16,8 +16,8 @@ import { createRateLimiter } from "@/lib/ocr/rate-limit"
 const MAX_BYTES = 3 * 1024 * 1024
 const ACCEPTED = new Set(["image/jpeg", "image/png", "image/webp"])
 const NO_STORE = { "Cache-Control": "private, no-store" }
-/** Two full 50-photo batches a minute (rule.md); over that the client falls back to Tesseract. */
-const allow = createRateLimiter(100, 60_000)
+/** A full 200-photo batch plus headroom per minute (rule.md); over that the client falls back to Tesseract. */
+const allow = createRateLimiter(300, 60_000)
 
 export async function POST(request: NextRequest) {
   const profile = await getSessionProfile()

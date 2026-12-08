@@ -180,7 +180,7 @@ create table profiles (
    - Mọi filter đồng bộ lên URL (`nuqs`) → copy link là ra đúng kết quả.
    - Hiển thị chip filter đang áp dụng + "Xoá tất cả" + đếm số kết quả.
 4. **Upload hàng loạt:**
-   - Kéo-thả nhiều ảnh (tối đa 50/lần, ≤ 25MB/ảnh, JPG/PNG/HEIC/WebP).
+   - Kéo-thả nhiều ảnh (tối đa 200/lần, ≤ 25MB/ảnh, JPG/PNG/HEIC/WebP).
    - Với mỗi ảnh, chạy song song (giới hạn 3 worker): trích màu → OCR → parse kích thước → điền gợi ý.
    - Bảng review: mỗi dòng 1 ảnh, sửa được Mã/Màu/Kích thước/Loại/Tag/Ngày đăng. Trường do máy gợi ý có badge "Tự động" + độ tin cậy.
    - "Áp dụng cho các dòng đã chọn" (vd cùng loại đá, cùng ngày).
@@ -208,7 +208,7 @@ create table profiles (
 - Tesseract (`lib/ocr/tesseract.ts`): `eng`, LSTM, PSM 11 (sparse text), 3 worker. **Không dùng whitelist** vì cần đọc chữ `Cao/Rộng`. Tiền xử lý (`lib/ocr/preprocess.ts`, chạy trong Web Worker) theo lượt, dừng khi tìm được kích thước: (1) cả ảnh ≤1600px grayscale + giãn tương phản → (2) 40% phía dưới scale 2x → (3) 40% phía dưới, chỉ giữ chữ trắng (đảo màu).
 - Tài nguyên Tesseract (worker, WASM core, `eng` traineddata) tải từ `cdn.jsdelivr.net` đúng phiên bản đã cài — CSP (tạo theo từng request kèm nonce trong `src/proxy.ts` → `src/lib/security/csp.ts`) đã cho phép host này và `'wasm-unsafe-eval'`.
 
-- **AI OCR (OpenAI)** — khi `NEXT_PUBLIC_FEATURE_AI_OCR=true`: Web Worker thu ảnh về JPEG màu ≤1280px → `POST /api/ocr` (chỉ staff/admin, ≤3MB, 100 lần/phút/user) → `lib/ocr/ai-vision.ts` gọi Responses API với JSON schema `{size_text, width_cm, height_cm}` → `lib/ocr/ai-candidates.ts` cho `size_text` đi qua cùng `parse-size.ts` (số của model chỉ là dự phòng). Lỗi/429/503 → client tự chạy Tesseract. Không lưu `ocr_confidence` cho kết quả AI, UI không hiện %.
+- **AI OCR (OpenAI)** — khi `NEXT_PUBLIC_FEATURE_AI_OCR=true`: Web Worker thu ảnh về JPEG màu ≤1280px → `POST /api/ocr` (chỉ staff/admin, ≤3MB, 300 lần/phút/user) → `lib/ocr/ai-vision.ts` gọi Responses API với JSON schema `{size_text, width_cm, height_cm}` → `lib/ocr/ai-candidates.ts` cho `size_text` đi qua cùng `parse-size.ts` (số của model chỉ là dự phòng). Lỗi/429/503 → client tự chạy Tesseract. Không lưu `ocr_confidence` cho kết quả AI, UI không hiện %.
 
 **Phân tích màu** (`lib/color/`):
 - Thu nhỏ ảnh về ~150px, bỏ pixel gần trắng/đen tuyệt đối ở viền (nền/khung), k-means k=5.

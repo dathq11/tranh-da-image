@@ -21,11 +21,11 @@ const valid: FinalizeInput = {
 }
 
 describe("reserveInputSchema", () => {
-  it("accepts up to 50 images ≤ 25MB of the four formats", () => {
+  it("accepts up to 200 images ≤ 25MB of the four formats", () => {
     expect(reserveInputSchema.safeParse({ files: [{ name: "a.HEIC", size: 1 }] }).success).toBe(true)
     expect(reserveInputSchema.safeParse({ files: [{ name: "a.gif", size: 1 }] }).success).toBe(false)
     expect(reserveInputSchema.safeParse({ files: [{ name: "a.jpg", size: 25 * 1024 * 1024 + 1 }] }).success).toBe(false)
-    expect(reserveInputSchema.safeParse({ files: Array.from({ length: 51 }, () => ({ name: "a.jpg", size: 1 })) }).success).toBe(false)
+    expect(reserveInputSchema.safeParse({ files: Array.from({ length: 201 }, () => ({ name: "a.jpg", size: 1 })) }).success).toBe(false)
     expect(reserveInputSchema.safeParse({ files: [] }).success).toBe(false)
   })
 })

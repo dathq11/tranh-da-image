@@ -7,7 +7,7 @@ export const ACCEPTED_MIME = ["image/jpeg", "image/png", "image/webp", "image/he
 export type AcceptedMime = (typeof ACCEPTED_MIME)[number]
 
 export const MAX_FILE_BYTES = 25 * 1024 * 1024
-export const MAX_FILES_PER_BATCH = 50
+export const MAX_FILES_PER_BATCH = 200
 export const SNIFF_BYTES = 16
 
 /** ISO-BMFF brands of HEIC/HEIF stills (iPhone, Samsung). AVIF is not accepted. */

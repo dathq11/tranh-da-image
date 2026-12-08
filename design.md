@@ -145,7 +145,7 @@ Mỗi option hiển thị **số lượng kết quả** (facet count) khi khả 
 
 ### Bước 1 — Dropzone
 - Vùng lớn giữa màn: "Kéo thả ảnh vào đây hoặc **chọn ảnh**" · hỗ trợ dán (Ctrl+V) ảnh từ clipboard.
-- Ghi chú: JPG, PNG, HEIC, WebP · tối đa 50 ảnh, 25MB/ảnh.
+- Ghi chú: JPG, PNG, HEIC, WebP · tối đa 200 ảnh, 25MB/ảnh.
 
 ### Bước 2 — Bảng review (hiện ngay khi thả ảnh, xử lý chạy nền)
 | ☐ | Ảnh | Mã | Màu | Kích thước | Loại đá | Tag | Ngày đăng | Trạng thái |
