@@ -21,21 +21,29 @@ import {
  * Drives one upload batch: reserve codes + signed URLs as soon as files are dropped,
  * analyse in the background (3 at a time), then on "Lưu tất cả" PUT each file to
  * staging with progress and finalize it on the server (3 at a time, retryable).
+ *
+ * Lives in UploadSessionProvider (the (app) layout), not in the /upload page, so reading
+ * and saving keep going when the user opens another page.
  */
 
 export type BatchFile = { file: File; previewUrl: string | null }
 
 const saveLimit = createLimiter(3)
 
-export function useUploadBatch(standardColors: StandardColor[]) {
+export function useUploadBatch() {
   const [rows, dispatch] = React.useReducer(reviewReducer, [])
   const files = React.useRef(new Map<string, BatchFile>())
+  // Set by the /upload page, which loads the catalog; read when photos are analysed.
+  const standardColors = React.useRef<StandardColor[]>([])
+  const setStandardColors = React.useCallback((colors: StandardColor[]) => {
+    standardColors.current = colors
+  }, [])
   const rowsRef = React.useRef(rows)
   React.useEffect(() => {
     rowsRef.current = rows
   }, [rows])
 
-  // Free object URLs when the page unmounts.
+  // Free object URLs when the app layout unmounts (sign out).
   React.useEffect(() => {
     const map = files.current
     return () => {
@@ -99,7 +107,7 @@ export function useUploadBatch(standardColors: StandardColor[]) {
       })
       void reserve(added.map((a) => a.key))
       for (const { key, file } of added) {
-        void analyzeImage(file, standardColors).then((result) => {
+        void analyzeImage(file, standardColors.current).then((result) => {
           if (!files.current.has(key)) return
           if (!result.decoded) {
             const entry = files.current.get(key)
@@ -110,7 +118,7 @@ export function useUploadBatch(standardColors: StandardColor[]) {
         })
       }
     },
-    [reserve, standardColors]
+    [reserve]
   )
 
   const saveRow = React.useCallback(async (row: ReviewRow): Promise<boolean> => {
@@ -170,6 +178,8 @@ export function useUploadBatch(standardColors: StandardColor[]) {
       files.current.delete(key)
     }
     dispatch({ type: "remove", keys })
+    // Batch cleared: free the OCR workers until the next drop.
+    if (files.current.size === 0) void import("@/lib/ocr/tesseract").then((m) => m.releaseOcr())
   }, [])
 
   const edit = React.useCallback((key: string, patch: FieldPatch) => dispatch({ type: "edit", key, patch }), [])
@@ -178,7 +188,7 @@ export function useUploadBatch(standardColors: StandardColor[]) {
   const selectAll = React.useCallback((selected: boolean) => dispatch({ type: "select-all", selected }), [])
   const previewUrl = React.useCallback((key: string) => files.current.get(key)?.previewUrl ?? null, [])
 
-  return { rows, addFiles, edit, applySelected, select, selectAll, saveAll, retry, remove, previewUrl }
+  return { rows, setStandardColors, addFiles, edit, applySelected, select, selectAll, saveAll, retry, remove, previewUrl }
 }
 
 function putWithProgress(url: string, file: File, onProgress: (percent: number) => void): Promise<void> {

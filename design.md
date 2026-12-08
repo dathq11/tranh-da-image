@@ -153,8 +153,9 @@ Mỗi option hiển thị **số lượng kết quả** (facet count) khi khả 
 - Nhiều ứng viên kích thước → dropdown chọn nhanh.
 - Cột Trạng thái: `Đang đọc…` (spinner) → `Sẵn sàng` → `Đang tải lên 45%` → `Đã lưu ✓` / `Lỗi — Thử lại`.
 - Click thumbnail → panel bên phải xem ảnh lớn, **vùng OCR tìm thấy chữ được khoanh** để user đối chiếu.
-- Thanh hành động khi chọn dòng: "Áp dụng cho N dòng: Loại đá ▾ · Màu ▾ · Tag ▾ · Ngày đăng ▾".
-- Nút chính đáy phải: **Lưu tất cả (12)**; nút phụ: Huỷ. Cảnh báo nếu rời trang khi chưa lưu.
+- Thanh hành động khi chọn dòng: "Áp dụng cho N dòng: Loại đá ▾ · Màu ▾ · Tag ▾ · Ngày đăng ▾" — **dính (sticky) ngay dưới Topbar** khi cuộn bảng.
+- Nút chính đáy phải: **Lưu tất cả (12)**; nút phụ: Huỷ.
+- Lô upload sống ở layout `(app)`: chuyển sang trang khác trong app thì đọc/lưu **vẫn chạy tiếp**. Ngoài màn Tải lên hiện thẻ tiến trình (điện thoại: dưới Topbar, gọn 1 dòng; desktop: góc dưới phải): "Đang đọc N ảnh…" / "Đang lưu X/Y ảnh" + thanh tiến trình / "N ảnh chưa lưu được" / "N ảnh chờ bấm Lưu", bấm vào để quay lại. Lưu xong hết khi đang ở trang khác → toast + tự dọn lô. Đóng tab/tải lại trang khi còn ảnh chưa lưu → trình duyệt cảnh báo (dữ liệu chỉ nằm trong bộ nhớ).
 - Mã tự sinh dạng `TD-000124`, sửa được; báo lỗi inline nếu trùng.
 
 ## 7. Chi tiết ảnh `/images/[code]`

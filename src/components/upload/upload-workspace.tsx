@@ -15,7 +15,7 @@ import {
   StoneTypeField,
   TagsField,
 } from "@/components/upload/row-fields"
-import { useUploadBatch } from "@/components/upload/use-upload-batch"
+import { useUploadSession } from "@/components/upload/upload-session"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -49,8 +49,9 @@ type UploadWorkspaceProps = {
 /** design.md §6: dropzone → review table (analysis runs in the background) → "Lưu tất cả". */
 export function UploadWorkspace({ colors, stoneTypes }: UploadWorkspaceProps) {
   const standardColors = React.useMemo(() => colors.map(({ slug, hex }) => ({ slug, hex })), [colors])
-  const batch = useUploadBatch(standardColors)
-  const { rows } = batch
+  const batch = useUploadSession()
+  const { rows, setStandardColors } = batch
+  React.useEffect(() => setStandardColors(standardColors), [setStandardColors, standardColors])
   const [previewKey, setPreviewKey] = React.useState<string | null>(null)
   const [confirmCancel, setConfirmCancel] = React.useState(false)
   const today = todayInVietnam(new Date())
@@ -62,14 +63,6 @@ export function UploadWorkspace({ colors, stoneTypes }: UploadWorkspaceProps) {
   const reading = unsaved.filter((r) => !r.analyzed || (!r.reservation && r.phase !== "error")).length
   const selected = rows.filter((r) => r.selected)
   const selectable = rows.filter((r) => r.phase !== "saved")
-
-  // design.md §6: warn before leaving with unsaved photos.
-  React.useEffect(() => {
-    if (unsaved.length === 0) return
-    const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault()
-    window.addEventListener("beforeunload", onBeforeUnload)
-    return () => window.removeEventListener("beforeunload", onBeforeUnload)
-  }, [unsaved.length])
 
   const previewRow = rows.find((r) => r.key === previewKey) ?? null
 
@@ -128,7 +121,9 @@ export function UploadWorkspace({ colors, stoneTypes }: UploadWorkspaceProps) {
       <Dropzone onFiles={batch.addFiles} compact />
 
       {selected.length > 0 && (
-        <BulkApplyBar
+        // Stays under the top bar while scrolling a long batch (design.md §6).
+        <div className="sticky top-[calc(var(--spacing-topbar)+0.5rem)] z-30">
+          <BulkApplyBar
           count={selected.length}
           colors={colors}
           stoneTypes={stoneTypes}
@@ -136,7 +131,8 @@ export function UploadWorkspace({ colors, stoneTypes }: UploadWorkspaceProps) {
           onApply={batch.applySelected}
           onClear={() => batch.selectAll(false)}
           onRemove={() => batch.remove(selected.filter(isEditable).map((r) => r.key))}
-        />
+          />
+        </div>
       )}
 
       {/* Desktop: one row per photo (design.md §6). */}
