@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import { ColorSwatches } from "@/components/gallery/color-swatch"
 import { ImageThumb } from "@/components/gallery/image-thumb"
+import { Skeleton } from "@/components/ui/skeleton"
 import { formatSize, imageAlt } from "@/lib/gallery/format"
 import type { ColorOption, GalleryImage } from "@/types/gallery"
 
@@ -48,6 +49,21 @@ export function SimilarImages({ images, colors, query }: SimilarImagesProps) {
           })}
         </ul>
       )}
+    </section>
+  )
+}
+
+export function SimilarImagesSkeleton() {
+  return (
+    <section aria-busy="true" className="flex flex-col gap-3">
+      <h2 className="text-base font-semibold">
+        Ảnh tương tự <span className="font-normal text-muted-foreground">(cùng màu, kích thước gần)</span>
+      </h2>
+      <div className="-mx-4 flex gap-3 overflow-hidden px-4 sm:mx-0 sm:grid sm:grid-cols-4 sm:px-0 lg:grid-cols-6">
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton key={i} className="aspect-square w-36 shrink-0 rounded-md sm:w-auto" />
+        ))}
+      </div>
     </section>
   )
 }

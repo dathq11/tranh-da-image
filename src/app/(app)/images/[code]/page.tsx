@@ -2,9 +2,10 @@ import { ArrowLeftIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { Suspense } from "react"
 
 import { ImageDetail } from "@/components/image-detail/image-detail"
-import { SimilarImages } from "@/components/image-detail/similar-images"
+import { SimilarImages, SimilarImagesSkeleton } from "@/components/image-detail/similar-images"
 import { PageContainer } from "@/components/layout/page-header"
 import { buttonVariants } from "@/components/ui/button"
 import { requireUser } from "@/lib/auth/session"
@@ -35,19 +36,18 @@ function toQuery(searchParams: Record<string, string | string[] | undefined>): s
 
 /** CLAUDE.md Phase 1 · 5 / design.md §7: image detail. */
 export default async function ImageDetailPage({ params, searchParams }: PageProps) {
-  const profile = await requireUser()
   const code = normalizeCode(decodeURIComponent((await params).code))
   if (!isValidCode(code)) notFound()
   const search = await searchParams
 
   const supabase = await createClient()
-  const image = await getImageByCode(supabase, code)
+  // The session check and the image row don't depend on each other (RLS guards the row).
+  const [profile, image] = await Promise.all([requireUser(), getImageByCode(supabase, code)])
   if (!image) notFound()
 
-  const [mediumUrl, neighbours, similar, colorsResult, typesResult, creatorResult] = await Promise.all([
+  const [mediumUrl, neighbours, colorsResult, typesResult, creatorResult] = await Promise.all([
     signMediumUrl(supabase, image.medium_path),
     getNeighbours(supabase, image, search),
-    getSimilarImages(supabase, image.id),
     supabase.from("colors").select("slug, name_vi, hex").order("sort"),
     supabase.from("stone_types").select("slug, name_vi").order("name_vi"),
     image.created_by
@@ -57,6 +57,11 @@ export default async function ImageDetailPage({ params, searchParams }: PageProp
   if (colorsResult.error) throw new Error(`Failed to load colors: ${colorsResult.error.code}`)
   if (typesResult.error) throw new Error(`Failed to load stone types: ${typesResult.error.code}`)
 
+  // Sign the neighbours' photos now so the browser can fetch them before ←/→ is pressed.
+  const [prevMediumUrl, nextMediumUrl] = await Promise.all([
+    neighbours.prev ? signMediumUrl(supabase, neighbours.prev.mediumPath) : null,
+    neighbours.next ? signMediumUrl(supabase, neighbours.next.mediumPath) : null,
+  ])
   const query = toQuery(search)
   const colors = colorsResult.data
 
@@ -77,14 +82,28 @@ export default async function ImageDetailPage({ params, searchParams }: PageProp
         canDelete={profile.role === "admin" || image.created_by === profile.id}
         today={todayInVietnam(new Date())}
         query={query}
-        prevCode={neighbours.prev}
-        nextCode={neighbours.next}
+        prevCode={neighbours.prev?.code ?? null}
+        nextCode={neighbours.next?.code ?? null}
+        preloadUrls={[prevMediumUrl, nextMediumUrl].filter((url): url is string => url !== null)}
       />
-      <SimilarImages
-        images={similar}
-        colors={Object.fromEntries(colors.map((c) => [c.slug, c]))}
-        query={query}
-      />
+      {/* Streams in after the photo so it never holds up the page. */}
+      <Suspense fallback={<SimilarImagesSkeleton />}>
+        <SimilarSection imageId={image.id} colors={colors} query={query} />
+      </Suspense>
     </PageContainer>
   )
+}
+
+async function SimilarSection({
+  imageId,
+  colors,
+  query,
+}: {
+  imageId: string
+  colors: { slug: string; name_vi: string; hex: string }[]
+  query: string
+}) {
+  const supabase = await createClient()
+  const similar = await getSimilarImages(supabase, imageId)
+  return <SimilarImages images={similar} colors={Object.fromEntries(colors.map((c) => [c.slug, c]))} query={query} />
 }

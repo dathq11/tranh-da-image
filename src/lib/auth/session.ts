@@ -10,13 +10,17 @@ import { roleSchema, type Role, type SessionProfile } from "@/types/domain"
 /** Current user + profile, memoised per request. Returns null when signed out. */
 export const getSessionProfile = cache(async (): Promise<SessionProfile | null> => {
   const supabase = await createClient()
-  const { data: userData, error: userError } = await supabase.auth.getUser()
-  if (userError || !userData.user) return null
+  // getClaims verifies the JWT signature (locally with asymmetric keys) instead of a round
+  // trip to the Auth server on every page, as getUser does.
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims()
+  const claims = claimsData?.claims
+  if (claimsError || !claims?.sub) return null
+  const userId = claims.sub
 
   const { data: profile, error } = await supabase
     .from("profiles")
     .select("full_name, role")
-    .eq("id", userData.user.id)
+    .eq("id", userId)
     .maybeSingle()
 
   if (error) {
@@ -24,10 +28,10 @@ export const getSessionProfile = cache(async (): Promise<SessionProfile | null> 
   }
 
   const role = roleSchema.safeParse(profile?.role)
-  const email = userData.user.email ?? null
+  const email = typeof claims.email === "string" && claims.email ? claims.email : null
 
   return {
-    id: userData.user.id,
+    id: userId,
     email,
     fullName: profile?.full_name ?? email?.split("@")[0] ?? "Người dùng",
     // A missing/unknown role falls back to the least-privileged one.

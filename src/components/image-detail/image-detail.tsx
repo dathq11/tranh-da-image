@@ -2,6 +2,7 @@
 
 import { ChevronLeftIcon, ChevronRightIcon, CopyIcon, DownloadIcon, Link2Icon, PencilIcon, Trash2Icon } from "lucide-react"
 import Link from "next/link"
+import { preload } from "react-dom"
 import { useRouter } from "next/navigation"
 import * as React from "react"
 
@@ -39,6 +40,8 @@ export type ImageDetailProps = {
   query: string
   prevCode: string | null
   nextCode: string | null
+  /** Neighbours' 1600 px photos, fetched at low priority so ←/→ shows them at once. */
+  preloadUrls?: string[]
 }
 
 /** design.md §7: viewer + facts/edit panel + actions, with optimistic edits (rule.md §10). */
@@ -62,6 +65,8 @@ export function ImageDetail(props: ImageDetailProps) {
     },
     !editing && !confirmDelete && !shareOpen
   )
+
+  for (const url of props.preloadUrls ?? []) preload(url, { as: "image", fetchPriority: "low" })
 
   const colorNames = facts.colors.flatMap((slug) => (colorLookup[slug] ? [colorLookup[slug].name_vi] : []))
 
@@ -179,7 +184,8 @@ function NavButton({ href, label, icon }: { href: string | null; label: string; 
     )
   }
   return (
-    <Link href={href} aria-label={label} className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
+    // Prefetch the whole neighbour page so ←/→ switch without waiting on the server.
+    <Link href={href} prefetch aria-label={label} className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
       {icon}
     </Link>
   )
