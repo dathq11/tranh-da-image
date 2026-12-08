@@ -5,7 +5,6 @@ import * as React from "react"
 
 import { ColorGrid } from "@/components/gallery/color-grid"
 import { ColorSwatches } from "@/components/gallery/color-swatch"
-import { AutoBadge } from "@/components/upload/auto-badge"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -125,8 +124,6 @@ export function ColorField({ row, onEdit, disabled, error, colors }: FieldProps 
           )}
         </PopoverContent>
       </Popover>
-      {/* Shares of a k-means palette are not a confidence: no percentage here. */}
-      {row.auto.colors && <AutoBadge />}
       <FieldError message={error} />
     </div>
   )
@@ -204,9 +201,6 @@ export function SizeField({ row, onEdit, disabled, error }: FieldProps) {
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-      </div>
-      <div className="flex flex-wrap items-center gap-1">
-        {row.auto.size && <AutoBadge />}
       </div>
       <FieldError message={error} />
     </div>

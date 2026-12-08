@@ -149,8 +149,7 @@ Mỗi option hiển thị **số lượng kết quả** (facet count) khi khả 
 
 ### Bước 2 — Bảng review (hiện ngay khi thả ảnh, xử lý chạy nền)
 | ☐ | Ảnh | Mã | Màu | Kích thước | Loại đá | Tag | Ngày đăng | Trạng thái |
-- Mỗi ô do máy điền có badge nhỏ `✦ Tự động` màu `--accent-auto`; khi user sửa, badge biến mất.
-- Kích thước do máy gợi ý chỉ hiện badge "✦ Tự động" — không hiện % độ tin cậy (người dùng không hiểu con số này), không viền cảnh báo, không chữ "Kiểm tra lại".
+- Ô do máy điền (màu, kích thước) chỉ hiện giá trị đã điền, **không badge, không %, không viền cảnh báo, không chữ "Kiểm tra lại"**: ô đã có giá trị nghĩa là máy đã điền, người dùng sửa được ngay.
 - Nhiều ứng viên kích thước → dropdown chọn nhanh.
 - Cột Trạng thái: `Đang đọc…` (spinner) → `Sẵn sàng` → `Đang tải lên 45%` → `Đã lưu ✓` / `Lỗi — Thử lại`.
 - Click thumbnail → panel bên phải xem ảnh lớn, **vùng OCR tìm thấy chữ được khoanh** để user đối chiếu.
@@ -206,7 +205,7 @@ Mỗi option hiển thị **số lượng kết quả** (facet count) khi khả 
 
 Button, Input, Checkbox, Toggle Group (segmented), Badge, Dialog, Sheet, Drawer (mobile), Popover, Tooltip, Dropdown Menu, Command (⌘K), Calendar + Date range, Table, Skeleton, Toast (Base UI toast manager), Slider, Tabs, Scroll Area, Alert Dialog (xoá).
 
-Component tự tạo: `ColorSwatch`, `ColorSwatchPicker`, `SizeRangeFilter`, `ImageCard`, `ImageThumb` (blurhash + lazy), `AutoBadge`, `SelectionBar`, `Dropzone`, `UploadReviewTable`, `QuickView`, `ActiveFilterChips`.
+Component tự tạo: `ColorSwatch`, `ColorSwatchPicker`, `SizeRangeFilter`, `ImageCard`, `ImageThumb` (blurhash + lazy), `SelectionBar`, `Dropzone`, `UploadReviewTable`, `QuickView`, `ActiveFilterChips`.
 
 ## 11. Accessibility
 
