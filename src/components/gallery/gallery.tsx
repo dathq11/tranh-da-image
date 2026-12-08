@@ -1,9 +1,10 @@
 "use client"
 
-import { RotateCwIcon, WifiOffIcon } from "lucide-react"
+import { PanelLeftOpenIcon, RotateCwIcon, WifiOffIcon } from "lucide-react"
 import { useSearchParams } from "next/navigation"
 import { useQueryState } from "nuqs"
 import * as React from "react"
+import { z } from "zod"
 
 import { ActiveFilterChips } from "@/components/filters/active-filter-chips"
 import { FilterPanel } from "@/components/filters/filter-panel"
@@ -21,10 +22,14 @@ import { useGallerySelection } from "@/components/selection/use-gallery-selectio
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { useLocalStorageState } from "@/hooks/use-local-storage"
 import type { FilterLabelLookups } from "@/lib/filters/describe"
 import { sortParser } from "@/lib/filters/schema"
 import { cn } from "@/lib/utils"
 import type { GalleryLookups } from "@/types/gallery"
+
+/** Desktop: whether the filter sidebar is shown (phones use the sheet). */
+const panelOpenSchema = z.boolean()
 
 type GalleryProps = {
   /** All images in the library (unfiltered), shown until the first filtered count arrives. */
@@ -37,6 +42,7 @@ export function Gallery({ total, lookups }: GalleryProps) {
   const [sort, setSort] = useQueryState("sort", sortParser)
   const [prefs, updatePrefs] = useViewPrefs()
   const filterApi = useGalleryFilters()
+  const [panelOpen, setPanelOpen] = useLocalStorageState("stone-gallery:filter-panel-open", panelOpenSchema, true)
   const query = useGalleryImages(sort, filterApi.filterOps)
   const searchParams = useSearchParams()
   const detailQuery = searchParams.size > 0 ? `?${searchParams.toString()}` : ""
@@ -69,16 +75,28 @@ export function Gallery({ total, lookups }: GalleryProps) {
 
   return (
     <div className="flex gap-6">
-      <aside
-        aria-label="Bộ lọc"
-        className="sticky top-[calc(var(--spacing-topbar)+1rem)] hidden max-h-[calc(100dvh-var(--spacing-topbar)-2rem)] w-filter-panel shrink-0 self-start overflow-y-auto overscroll-contain rounded-lg border bg-surface px-4 py-3 lg:block"
-      >
-        <FilterPanel api={filterApi} lookups={lookups} />
-      </aside>
+      {panelOpen && (
+        <aside
+          aria-label="Bộ lọc"
+          className="sticky top-[calc(var(--spacing-topbar)+1rem)] hidden max-h-[calc(100dvh-var(--spacing-topbar)-2rem)] w-filter-panel shrink-0 self-start overflow-y-auto overscroll-contain rounded-lg border bg-surface px-4 py-3 lg:block"
+        >
+          <FilterPanel api={filterApi} lookups={lookups} onCollapse={() => setPanelOpen(false)} />
+        </aside>
+      )}
 
       <section aria-label="Kết quả" className="flex min-w-0 flex-1 flex-col gap-3">
         <GalleryToolbar
-          leading={<FilterSheet api={filterApi} lookups={lookups} total={resultCount} />}
+          leading={
+            <>
+              <FilterSheet api={filterApi} lookups={lookups} total={resultCount} />
+              {!panelOpen && (
+                <Button variant="outline" size="lg" className="hidden bg-surface lg:inline-flex" onClick={() => setPanelOpen(true)}>
+                  <PanelLeftOpenIcon aria-hidden />
+                  Bộ lọc{filterApi.groups.length > 0 && <span className="tabular">({filterApi.groups.length})</span>}
+                </Button>
+              )}
+            </>
+          }
           total={resultCount ?? 0}
           sort={sort}
           onSortChange={showSort}

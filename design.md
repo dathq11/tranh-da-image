@@ -120,14 +120,18 @@ Màu nhấn **không** dùng đỏ/vàng/nâu đậm để tránh lẫn với m�
 
 ## 5. FilterPanel
 
-Thứ tự theo tần suất dùng (từ trên xuống). Mỗi nhóm thu gọn được, nhớ trạng thái.
+Thứ tự theo tần suất dùng (từ trên xuống). Gọn là chính:
+- Đầu panel (desktop): `Bộ lọc (N)` · `Xoá lọc` · nút **Thu gọn/Mở rộng tất cả nhóm** · nút **Ẩn bộ lọc** (ẩn cả panel, lưới ảnh rộng ra; mở lại bằng nút `Bộ lọc (N)` trên toolbar). Trạng thái ẩn/hiện nhớ trong localStorage. Trên điện thoại (Sheet) chỉ có nút thu gọn/mở rộng cạnh ô tìm.
+- Mỗi nhóm thu gọn được, nhớ trạng thái; mặc định chỉ mở **Màu sắc** và **Kích thước**.
+- Nhóm đang thu gọn mà có lọc thì hiện giá trị ngay trên dòng tiêu đề (vd `Màu sắc   Trắng, Xám`).
 
 1. **Màu sắc**
-   - Lưới swatch tròn 28px kèm tên dưới, chọn nhiều (viền `--primary` 2px + dấu ✓ khi chọn).
-   - Toggle nhỏ: `Có bất kỳ màu` / `Có tất cả màu`.
+   - Lưới 5 cột, swatch tròn 24px kèm tên nhỏ dưới, chọn nhiều (viền `--primary` 2px + dấu ✓ khi chọn).
+   - Toggle `Có bất kỳ màu` / `Có tất cả màu` chỉ hiện khi đã chọn ≥ 2 màu.
    - Có swatch "Đa sắc/Vân mây".
 2. **Kích thước**
-   - Chip preset (lấy từ 8 kích thước xuất hiện nhiều nhất trong DB, kèm số lượng): `60×120 (84)` `120×240 (52)` …
+   - Chip preset nhỏ (lấy từ 8 kích thước xuất hiện nhiều nhất trong DB, kèm số lượng): `60×120 (84)` `120×240 (52)` …
+   - Dòng gập "Tuỳ chỉnh: rộng, cao, sai số" (tự mở khi link đã có các giá trị này) chứa:
    - Hai cặp input: Rộng [min]–[max], Cao [min]–[max] (cm).
    - Sai số: segmented `Chính xác | ±2 | ±5 | ±10` cm.
    - Checkbox "Tính cả khi xoay (W×H ↔ H×W)" — mặc định bật.
@@ -135,7 +139,7 @@ Thứ tự theo tần suất dùng (từ trên xuống). Mỗi nhóm thu gọn �
 4. **Ngày đăng:** chip `Hôm nay` `7 ngày` `30 ngày` `Năm nay` + date range picker (định dạng dd/MM/yyyy).
 5. **Loại đá:** checkbox list có ô tìm nếu > 8 mục.
 6. **Tag:** combobox chọn nhiều.
-7. **Khác:** "Chưa có kích thước", "Chưa gắn màu" (giúp dọn dữ liệu).
+7. **Dọn dữ liệu:** "Chưa có kích thước", "Chưa gắn màu" (giúp dọn dữ liệu).
 
 Mỗi option hiển thị **số lượng kết quả** (facet count) khi khả thi. Số lượng cập nhật theo các filter khác.
 
