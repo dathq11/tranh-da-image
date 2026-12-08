@@ -1,6 +1,6 @@
 "use client"
 
-import { CheckIcon, ChevronDownIcon, CircleAlertIcon, Loader2Icon, RotateCcwIcon, TriangleAlertIcon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon, CircleAlertIcon, Loader2Icon, RotateCcwIcon } from "lucide-react"
 import * as React from "react"
 
 import { ColorGrid } from "@/components/gallery/color-grid"
@@ -19,10 +19,8 @@ import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Progress } from "@/components/ui/progress"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { normalizeCode } from "@/lib/code/generate-code"
-import { LOW_CONFIDENCE, parseTags, type FieldPatch, type ReviewRow } from "@/lib/upload/review-state"
-import { cn } from "@/lib/utils"
+import { parseTags, type FieldPatch, type ReviewRow } from "@/lib/upload/review-state"
 import type { ColorOption } from "@/types/gallery"
 
 /** Editors for one review row, shared by the desktop table and the mobile cards. */
@@ -142,7 +140,6 @@ function parseCm(value: string): number | null {
 export function SizeField({ row, onEdit, disabled, error }: FieldProps) {
   const [w, setW] = useDraft(row.sizeW?.toString() ?? "")
   const [h, setH] = useDraft(row.sizeH?.toString() ?? "")
-  const lowConfidence = row.auto.size && (row.sizeConfidence ?? 0) < LOW_CONFIDENCE
   const readFailed = row.analyzed && row.decoded && row.ocrStatus !== "pending" && row.candidates.length === 0
 
   function commit() {
@@ -152,12 +149,7 @@ export function SizeField({ row, onEdit, disabled, error }: FieldProps) {
   }
 
   const inputs = (
-    <div
-      className={cn(
-        "flex items-center gap-1 rounded-lg",
-        lowConfidence && "ring-2 ring-warning ring-offset-1 ring-offset-background"
-      )}
-    >
+    <div className="flex items-center gap-1">
       {[
         { label: "Rộng", value: w, set: setW },
         { label: "Cao", value: h, set: setH },
@@ -189,14 +181,7 @@ export function SizeField({ row, onEdit, disabled, error }: FieldProps) {
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-1">
-        {lowConfidence ? (
-          <Tooltip>
-            <TooltipTrigger render={<div />}>{inputs}</TooltipTrigger>
-            <TooltipContent>OCR đọc được: “{row.sizeRaw}” — hãy kiểm tra</TooltipContent>
-          </Tooltip>
-        ) : (
-          inputs
-        )}
+        {inputs}
         {row.candidates.length > 1 && !disabled && (
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -224,12 +209,6 @@ export function SizeField({ row, onEdit, disabled, error }: FieldProps) {
       </div>
       <div className="flex flex-wrap items-center gap-1">
         {row.auto.size && <AutoBadge confidence={row.sizeConfidence} />}
-        {lowConfidence && (
-          <span className="flex items-center gap-1 text-xs text-warning">
-            <TriangleAlertIcon aria-hidden className="size-3" />
-            Kiểm tra lại
-          </span>
-        )}
       </div>
       {readFailed && row.sizeW === null && !error && (
         <p className="max-w-56 text-xs text-muted-foreground">Không đọc được kích thước — nhập tay giúp mình nhé</p>

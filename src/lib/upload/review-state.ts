@@ -9,9 +9,6 @@ import type { FinalizeInput, Reservation } from "@/lib/upload/schema"
  * fields keep the "✦ Tự động" badge, when a row is ready — are unit-tested.
  */
 
-/** Size suggestions below this confidence get the warning border (design.md §6). */
-export const LOW_CONFIDENCE = 0.6
-
 export type Phase = "pending" | "uploading" | "saving" | "saved" | "error"
 export type EditableField = "code" | "colors" | "size" | "stoneType" | "tags" | "postedAt"
 

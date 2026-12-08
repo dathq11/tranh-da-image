@@ -150,7 +150,7 @@ Mỗi option hiển thị **số lượng kết quả** (facet count) khi khả 
 ### Bước 2 — Bảng review (hiện ngay khi thả ảnh, xử lý chạy nền)
 | ☐ | Ảnh | Mã | Màu | Kích thước | Loại đá | Tag | Ngày đăng | Trạng thái |
 - Mỗi ô do máy điền có badge nhỏ `✦ Tự động` màu `--accent-auto`; khi user sửa, badge biến mất.
-- Kích thước có độ tin cậy thấp (< 60%) → viền `--warning` + tooltip "OCR đọc được: '12O x 24O' — hãy kiểm tra".
+- Kích thước do máy gợi ý chỉ hiện badge "✦ Tự động · %" (không viền cảnh báo, không chữ "Kiểm tra lại").
 - Nhiều ứng viên kích thước → dropdown chọn nhanh.
 - Cột Trạng thái: `Đang đọc…` (spinner) → `Sẵn sàng` → `Đang tải lên 45%` → `Đã lưu ✓` / `Lỗi — Thử lại`.
 - Click thumbnail → panel bên phải xem ảnh lớn, **vùng OCR tìm thấy chữ được khoanh** để user đối chiếu.
