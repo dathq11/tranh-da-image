@@ -1,5 +1,6 @@
 "use client"
 
+import { useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
 import * as React from "react"
 
@@ -8,6 +9,7 @@ import type { FieldErrorFromServer } from "@/components/image-detail/detail-edit
 import type { DetailFacts } from "@/components/image-detail/detail-info"
 import { copyImageWithToast } from "@/components/selection/copy-with-toast"
 import { toast } from "@/components/ui/toast"
+import { invalidateLibrary } from "@/lib/gallery/invalidate"
 import {
   toEditInput,
   toFormFields,
@@ -44,6 +46,7 @@ function formFieldsFrom(values: EditFormValues): EditFormFields {
  */
 export function useImageDetailState(image: EditableImage, query: string) {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const [code, setCode] = React.useState(image.code)
   const [title, setTitle] = React.useState(image.title)
   const [facts, setFacts] = React.useState(() => factsOf(image))
@@ -74,6 +77,7 @@ export function useImageDetailState(image: EditableImage, query: string) {
     startTransition(async () => {
       const result = await updateImage(toEditInput(image.id, values)).catch(() => null)
       if (result?.ok) {
+        void invalidateLibrary(queryClient)
         toast.add({ type: "success", title: "Đã lưu thay đổi" })
         if (result.code !== image.code) router.replace(href(result.code), { scroll: false })
         else router.refresh()
@@ -101,6 +105,7 @@ export function useImageDetailState(image: EditableImage, query: string) {
     startTransition(async () => {
       const result = await softDeleteImage(image.id).catch(() => null)
       if (result?.ok) {
+        void invalidateLibrary(queryClient)
         toast.add({ type: "success", title: `Đã xoá ảnh ${code}` })
         router.replace(`/${query}`)
       } else {

@@ -1,11 +1,13 @@
 "use client"
 
+import { useQueryClient } from "@tanstack/react-query"
 import * as React from "react"
 
 import { finalizeUpload, reserveUploads } from "@/app/(app)/upload/actions"
 import { toast } from "@/components/ui/toast"
 import type { StandardColor } from "@/lib/color/match-color"
 import { todayInVietnam } from "@/lib/date/vietnam"
+import { invalidateLibrary } from "@/lib/gallery/invalidate"
 import { MAX_FILES_PER_BATCH, MAX_FILE_BYTES, hasAcceptedExtension, uploadContentType } from "@/lib/image/sniff"
 import { analyzeImage } from "@/lib/upload/analyze-image"
 import { createLimiter } from "@/lib/upload/limiter"
@@ -31,6 +33,7 @@ export type BatchFile = { file: File; previewUrl: string | null }
 const saveLimit = createLimiter(3)
 
 export function useUploadBatch() {
+  const queryClient = useQueryClient()
   const [rows, dispatch] = React.useReducer(reviewReducer, [])
   const files = React.useRef(new Map<string, BatchFile>())
   // Set by the /upload page, which loads the catalog; read when photos are analysed.
@@ -140,6 +143,7 @@ export function useUploadBatch() {
     const result = await finalizeUpload(toFinalizeInput(row)).catch(() => null)
     if (result?.ok) {
       dispatch({ type: "saved", key: row.key, code: result.code })
+      void invalidateLibrary(queryClient)
       return true
     }
     dispatch({
@@ -149,7 +153,7 @@ export function useUploadBatch() {
       field: result && !result.ok ? result.field : undefined,
     })
     return false
-  }, [])
+  }, [queryClient])
 
   const saveAll = React.useCallback(async () => {
     const targets = savableRows(rowsRef.current)
