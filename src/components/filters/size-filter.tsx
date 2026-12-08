@@ -2,6 +2,8 @@
 
 import type { SizePreset } from "@/components/filters/use-filter-facets"
 import type { SetFilters } from "@/components/filters/use-gallery-filters"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { formatSizeTarget } from "@/lib/filters/describe"
 import {
@@ -14,7 +16,7 @@ import {
 import { formatCount } from "@/lib/gallery/format"
 
 type SizeFilterProps = {
-  filters: Pick<GalleryFilters, "kt" | "tol">
+  filters: Pick<GalleryFilters, "kt" | "tol" | "nosize">
   setFilters: SetFilters
   presets: SizePreset[]
 }
@@ -79,6 +81,13 @@ export function SizeFilter({ filters, setFilters, presets }: SizeFilterProps) {
           </ToggleGroup>
         </div>
       )}
+
+      <Field orientation="horizontal">
+        <Checkbox id="filter-nosize" checked={filters.nosize} onCheckedChange={(c) => setFilters({ nosize: c || null })} />
+        <FieldLabel htmlFor="filter-nosize" className="font-normal">
+          Chưa có kích thước
+        </FieldLabel>
+      </Field>
     </div>
   )
 }

@@ -4,7 +4,6 @@ import { ChevronsDownUpIcon, ChevronsUpDownIcon, PanelLeftCloseIcon } from "luci
 import { z } from "zod"
 
 import { ColorFilter } from "@/components/filters/color-filter"
-import { DataQualityFilter } from "@/components/filters/data-quality-filter"
 import { DateFilter } from "@/components/filters/date-filter"
 import { SearchFilter } from "@/components/filters/search-filter"
 import { SizeFilter } from "@/components/filters/size-filter"
@@ -20,7 +19,7 @@ import { describeGroup } from "@/lib/filters/describe"
 import type { FilterGroup } from "@/lib/filters/schema"
 import type { GalleryLookups } from "@/types/gallery"
 
-const SECTIONS = ["colors", "size", "date", "type", "tags", "other"] as const
+const SECTIONS = ["colors", "size", "date", "type", "tags"] as const
 type Section = (typeof SECTIONS)[number]
 
 const SECTION_LABELS: Record<Section, string> = {
@@ -29,17 +28,15 @@ const SECTION_LABELS: Record<Section, string> = {
   date: "Ngày đăng",
   type: "Loại đá",
   tags: "Tag",
-  other: "Dọn dữ liệu",
 }
 
 /** Which URL filter groups each section owns, for the summary shown on collapsed sections. */
 const SECTION_GROUPS: Record<Section, FilterGroup[]> = {
-  colors: ["colors"],
-  size: ["size"],
+  colors: ["colors", "nocolor"],
+  size: ["size", "nosize"],
   date: ["date"],
   type: ["type"],
   tags: ["tags"],
-  other: ["nosize", "nocolor"],
 }
 
 const openSectionsSchema = z.array(z.enum(SECTIONS))
@@ -80,7 +77,6 @@ export function FilterPanel({ api, lookups, onCollapse }: FilterPanelProps) {
       />
     ),
     tags: <TagFilter value={filters.tags} setFilters={setFilters} options={tags} />,
-    other: <DataQualityFilter nosize={filters.nosize} nocolor={filters.nocolor} setFilters={setFilters} />,
   }
 
   /** "Màu: Xám, Trắng" → "Xám, Trắng": the section title already says what it is. */

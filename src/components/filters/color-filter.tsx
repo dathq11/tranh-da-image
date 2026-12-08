@@ -3,13 +3,15 @@
 import { CheckIcon } from "lucide-react"
 
 import type { SetFilters } from "@/components/filters/use-gallery-filters"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { Toggle } from "@/components/ui/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import type { ColorMode, GalleryFilters } from "@/lib/filters/schema"
 import type { ColorOption } from "@/types/gallery"
 
 type ColorFilterProps = {
-  filters: Pick<GalleryFilters, "colors" | "cm">
+  filters: Pick<GalleryFilters, "colors" | "cm" | "nocolor">
   setFilters: SetFilters
   colors: ColorOption[]
 }
@@ -74,6 +76,13 @@ export function ColorFilter({ filters, setFilters, colors }: ColorFilterProps) {
           </ToggleGroupItem>
         </ToggleGroup>
       )}
+
+      <Field orientation="horizontal">
+        <Checkbox id="filter-nocolor" checked={filters.nocolor} onCheckedChange={(c) => setFilters({ nocolor: c || null })} />
+        <FieldLabel htmlFor="filter-nocolor" className="font-normal">
+          Chưa gắn màu
+        </FieldLabel>
+      </Field>
     </div>
   )
 }

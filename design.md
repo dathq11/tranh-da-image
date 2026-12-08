@@ -129,15 +129,16 @@ Thứ tự theo tần suất dùng (từ trên xuống). Gọn là chính:
    - Lưới 5 cột, swatch tròn 24px kèm tên nhỏ dưới, chọn nhiều (viền `--primary` 2px + dấu ✓ khi chọn).
    - Toggle `Có bất kỳ màu` / `Có tất cả màu` chỉ hiện khi đã chọn ≥ 2 màu.
    - Có swatch "Đa sắc/Vân mây".
+   - Checkbox "Chưa gắn màu" cuối nhóm (tìm ảnh còn thiếu màu để bổ sung).
 2. **Kích thước**
    - Chip preset nhỏ (lấy từ 8 kích thước xuất hiện nhiều nhất trong DB, kèm số lượng): `60×120 (84)` `120×240 (52)` …
    - Không lọc theo khoảng Rộng/Cao (đã bỏ theo yêu cầu khách). Khi đã chọn ít nhất 1 chip mới hiện thêm sai số:
    - Sai số: segmented `Chính xác | ±2 | ±5 | ±10` cm.
+   - Checkbox "Chưa có kích thước" cuối nhóm (tìm ảnh còn thiếu kích thước để bổ sung).
    - Luôn tìm cả 2 chiều (chọn 297×196 ra cả ảnh ghi 196×297), không có ô tuỳ chọn xoay.
 3. **Ngày đăng:** chip `Hôm nay` `7 ngày` `30 ngày` `Năm nay` + date range picker (định dạng dd/MM/yyyy).
 4. **Loại đá:** checkbox list có ô tìm nếu > 8 mục.
 5. **Tag:** combobox chọn nhiều.
-6. **Dọn dữ liệu:** "Chưa có kích thước", "Chưa gắn màu" (giúp dọn dữ liệu).
 
 Mỗi option hiển thị **số lượng kết quả** (facet count) khi khả thi. Số lượng cập nhật theo các filter khác.
 
