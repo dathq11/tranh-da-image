@@ -136,3 +136,23 @@ export async function writeImagesZip(items: readonly SelectedImage[], target: Zi
   if (saved === 0) throw new Error("No file could be downloaded")
   return { saved, skipped }
 }
+
+/** One photo needs no archive: sign it, convert WebP to JPG like the ZIP does, and save the plain file. */
+export async function downloadSingleImage(item: SelectedImage, options: Omit<ZipOptions, "onProgress">): Promise<ZipResult> {
+  const { variant, signal, sign = signLibraryBatch } = options
+  const [file] = await sign([item], variant, signal)
+  if (!file) return { saved: 0, skipped: [item.code] }
+  const response = await fetch(file.url, { signal })
+  if (!response.ok) return { saved: 0, skipped: [item.code] }
+
+  const webp = isWebpName(file.name)
+  const blob = webp ? await responseToJpeg(response) : await response.blob()
+  if (signal.aborted) throw signal.reason
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement("a")
+  link.href = url
+  link.download = webp ? jpgName(file.name) : file.name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  return { saved: 1, skipped: [] }
+}

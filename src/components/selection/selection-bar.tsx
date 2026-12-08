@@ -66,9 +66,9 @@ export function SelectionBar({ selection, onClear }: SelectionBarProps) {
             </div>
           ) : (
             <ButtonGroup>
-              <Button variant="outline" size="lg" onClick={() => void zip.start(items, "original")} aria-label="Tải ZIP ảnh gốc">
+              <Button variant="outline" size="lg" onClick={() => void zip.start(items, "original")} aria-label={count === 1 ? "Tải ảnh gốc" : "Tải ZIP ảnh gốc"}>
                 <DownloadIcon aria-hidden />
-                <span className="hidden sm:inline">Tải ZIP</span>
+                <span className="hidden sm:inline">{count === 1 ? "Tải ảnh" : "Tải ZIP"}</span>
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger render={<Button variant="outline" size="icon-lg" aria-label="Chọn loại ảnh tải về" />}>
@@ -76,7 +76,7 @@ export function SelectionBar({ selection, onClear }: SelectionBarProps) {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" side="top" className="w-56">
                   <DropdownMenuGroup>
-                    <DropdownMenuLabel>Tải ZIP</DropdownMenuLabel>
+                    <DropdownMenuLabel>{count === 1 ? "Tải ảnh" : "Tải ZIP"}</DropdownMenuLabel>
                     <DropdownMenuItem onClick={() => void zip.start(items, "original")}>Ảnh gốc (chất lượng cao nhất)</DropdownMenuItem>
                     <DropdownMenuItem onClick={() => void zip.start(items, "medium")}>Bản nhẹ 1600px (gửi Zalo nhanh)</DropdownMenuItem>
                   </DropdownMenuGroup>

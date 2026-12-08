@@ -56,7 +56,7 @@ export function ShareGallery({ token, share }: ShareGalleryProps) {
             ) : (
               <Button size="lg" className="w-full sm:w-auto" onClick={() => void zip.start(items, "original")}>
                 <DownloadIcon aria-hidden />
-                Tải tất cả ({images.length} ảnh)
+                {images.length === 1 ? "Tải ảnh" : `Tải tất cả (${images.length} ảnh)`}
               </Button>
             )}
           </div>
