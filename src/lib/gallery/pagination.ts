@@ -4,7 +4,7 @@ import type { SortValue } from "@/lib/filters/schema"
 export const PAGE_SIZE = 48
 
 export type OrderSpec = {
-  column: "posted_at" | "code" | "size_area" | "id"
+  column: "created_at" | "code" | "size_area" | "id"
   ascending: boolean
   nullsFirst?: boolean
 }
@@ -14,12 +14,12 @@ export function orderFor(sort: SortValue): OrderSpec[] {
   switch (sort) {
     case "newest":
       return [
-        { column: "posted_at", ascending: false },
+        { column: "created_at", ascending: false },
         { column: "id", ascending: false },
       ]
     case "oldest":
       return [
-        { column: "posted_at", ascending: true },
+        { column: "created_at", ascending: true },
         { column: "id", ascending: true },
       ]
     case "code":
@@ -37,13 +37,13 @@ export function orderFor(sort: SortValue): OrderSpec[] {
 
 /** Position after the last row of a page. Shape depends on the sort. */
 export type Cursor =
-  | { sort: "newest" | "oldest"; postedAt: string; id: string }
+  | { sort: "newest" | "oldest"; createdAt: string; id: string }
   | { sort: "code"; code: string; id: string }
   | { sort: "size"; area: number | null; id: string }
 
 export type CursorSource = {
   id: string
-  posted_at: string
+  created_at: string
   code: string
   size_area: number | null
 }
@@ -52,7 +52,7 @@ export function cursorFromRow(sort: SortValue, row: CursorSource): Cursor {
   switch (sort) {
     case "newest":
     case "oldest":
-      return { sort, postedAt: row.posted_at, id: row.id }
+      return { sort, createdAt: row.created_at, id: row.id }
     case "code":
       return { sort, code: row.code, id: row.id }
     case "size":
@@ -76,12 +76,12 @@ export function cursorFilter(cursor: Cursor): string {
   const id = quoteFilterValue(cursor.id)
   switch (cursor.sort) {
     case "newest": {
-      const d = quoteFilterValue(cursor.postedAt)
-      return `posted_at.lt.${d},and(posted_at.eq.${d},id.lt.${id})`
+      const d = quoteFilterValue(cursor.createdAt)
+      return `created_at.lt.${d},and(created_at.eq.${d},id.lt.${id})`
     }
     case "oldest": {
-      const d = quoteFilterValue(cursor.postedAt)
-      return `posted_at.gt.${d},and(posted_at.eq.${d},id.gt.${id})`
+      const d = quoteFilterValue(cursor.createdAt)
+      return `created_at.gt.${d},and(created_at.eq.${d},id.gt.${id})`
     }
     case "code": {
       const c = quoteFilterValue(cursor.code)
@@ -104,12 +104,12 @@ export function cursorFilterBefore(cursor: Cursor): string {
   const id = quoteFilterValue(cursor.id)
   switch (cursor.sort) {
     case "newest": {
-      const d = quoteFilterValue(cursor.postedAt)
-      return `posted_at.gt.${d},and(posted_at.eq.${d},id.gt.${id})`
+      const d = quoteFilterValue(cursor.createdAt)
+      return `created_at.gt.${d},and(created_at.eq.${d},id.gt.${id})`
     }
     case "oldest": {
-      const d = quoteFilterValue(cursor.postedAt)
-      return `posted_at.lt.${d},and(posted_at.eq.${d},id.lt.${id})`
+      const d = quoteFilterValue(cursor.createdAt)
+      return `created_at.lt.${d},and(created_at.eq.${d},id.lt.${id})`
     }
     case "code": {
       const c = quoteFilterValue(cursor.code)

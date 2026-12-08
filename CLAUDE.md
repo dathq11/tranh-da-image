@@ -168,7 +168,7 @@ create table profiles (
 2. **Thư viện ảnh (màn chính):**
    - Chuyển đổi **Grid ↔ Table** (nhớ lựa chọn trong localStorage, có try/catch).
    - Grid: thumbnail + mã + swatch màu + kích thước. Table: cột Ảnh, Mã, Màu, Kích thước, Loại, Ngày đăng, Người đăng.
-   - Infinite scroll (cursor theo `posted_at, id`), virtualized.
+   - Infinite scroll (cursor theo `created_at, id` — "Mới nhất" = thời điểm upload), virtualized.
    - Sắp xếp: mới nhất, cũ nhất, mã A→Z, kích thước.
 3. **Bộ lọc** (xem chi tiết UI ở `design.md`):
    - Tìm nhanh theo mã/tên/**mô tả** (cột `note`, debounce 250ms, mọi từ phải khớp, bỏ dấu) — ô search trên cùng FilterPanel.

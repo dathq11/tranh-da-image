@@ -2,7 +2,7 @@ import type { Tables } from "@/types/database"
 
 /** Columns the library views need — Grid/Table never load ocr_text; note feeds the Table "Mô tả" column. */
 export const GALLERY_COLUMNS =
-  "id, code, title, thumb_path, blurhash, px_width, px_height, size_w_cm, size_h_cm, size_area, orientation, colors, stone_type, note, posted_at, created_by" as const
+  "id, code, title, thumb_path, blurhash, px_width, px_height, size_w_cm, size_h_cm, size_area, orientation, colors, stone_type, note, posted_at, created_at, created_by" as const
 
 export type GalleryRow = Pick<
   Tables<"images">,
@@ -21,6 +21,7 @@ export type GalleryRow = Pick<
   | "stone_type"
   | "note"
   | "posted_at"
+  | "created_at"
   | "created_by"
 >
 
