@@ -1,7 +1,7 @@
 import { downloadZip } from "client-zip"
 
 import type { SelectedImage } from "@/lib/selection/selection"
-import { SIGN_BATCH_MAX, signedFilesResponseSchema, type ZipVariant } from "@/lib/zip/signed-files"
+import { SIGN_BATCH_MAX, signedFilesResponseSchema, type SignedFile, type ZipVariant } from "@/lib/zip/signed-files"
 
 /**
  * Streams the selected photos into a ZIP in the browser (rule.md §9: client-zip, never the whole
@@ -46,32 +46,46 @@ export function zipFileName(count: number, today: string): string {
 
 export type ZipResult = { saved: number; skipped: string[] }
 
+/** Signs one batch (≤ SIGN_BATCH_MAX) of files; each returned file's `id` matches its item's `id`. */
+export type ZipSigner = (batch: readonly SelectedImage[], variant: ZipVariant, signal: AbortSignal) => Promise<SignedFile[]>
+
 type ZipOptions = {
   variant: ZipVariant
   signal: AbortSignal
   onProgress: (done: number, total: number) => void
+  sign?: ZipSigner
 }
 
-async function signBatch(ids: string[], variant: ZipVariant, signal: AbortSignal) {
-  const response = await fetch("/api/download", {
+async function postForUrls(url: string, body: unknown, signal: AbortSignal): Promise<SignedFile[]> {
+  const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ids, variant }),
+    body: JSON.stringify(body),
     signal,
   })
   if (!response.ok) throw new Error(`Signing failed (HTTP ${response.status})`)
   return signedFilesResponseSchema.parse(await response.json()).files
 }
 
+/** Staff: library images by id (session required). */
+export const signLibraryBatch: ZipSigner = (batch, variant, signal) =>
+  postForUrls("/api/download", { ids: batch.map((item) => item.id), variant }, signal)
+
+/** Customers: the images of a share link by code; files come back with `id` = code. */
+export function shareSigner(token: string): ZipSigner {
+  return (batch, variant, signal) =>
+    postForUrls(`/s/${encodeURIComponent(token)}/download`, { codes: batch.map((item) => item.code), variant }, signal)
+}
+
 export async function writeImagesZip(items: readonly SelectedImage[], target: ZipTarget, options: ZipOptions): Promise<ZipResult> {
-  const { variant, signal, onProgress } = options
+  const { variant, signal, onProgress, sign = signLibraryBatch } = options
   const skipped: string[] = []
   let saved = 0
 
   async function* entries() {
     for (let start = 0; start < items.length; start += SIGN_BATCH_MAX) {
       const batch = items.slice(start, start + SIGN_BATCH_MAX)
-      const files = await signBatch(batch.map((item) => item.id), variant, signal)
+      const files = await sign(batch, variant, signal)
       const signedIds = new Set(files.map((file) => file.id))
       for (const item of batch) if (!signedIds.has(item.id)) skipped.push(item.code)
       for (const file of files) {

@@ -5,7 +5,7 @@ import * as React from "react"
 import { toast } from "@/components/ui/toast"
 import { todayInVietnam } from "@/lib/date/vietnam"
 import type { SelectedImage } from "@/lib/selection/selection"
-import { openZipTarget, writeImagesZip, zipFileName } from "@/lib/zip/download-zip"
+import { openZipTarget, writeImagesZip, zipFileName, type ZipSigner } from "@/lib/zip/download-zip"
 import type { ZipVariant } from "@/lib/zip/signed-files"
 
 export type ZipProgress = { done: number; total: number } | null
@@ -13,7 +13,7 @@ export type ZipProgress = { done: number; total: number } | null
 const isAbort = (error: unknown) => error instanceof DOMException && error.name === "AbortError"
 
 /** "Tải ZIP" with per-file progress and cancel (rule.md §10: bulk actions show progress). */
-export function useZipDownload() {
+export function useZipDownload(sign?: ZipSigner) {
   const [progress, setProgress] = React.useState<ZipProgress>(null)
   const controller = React.useRef<AbortController | null>(null)
 
@@ -29,6 +29,7 @@ export function useZipDownload() {
     try {
       const result = await writeImagesZip(items, target, {
         variant,
+        sign,
         signal: abort.signal,
         onProgress: (done, total) => setProgress({ done, total }),
       })
@@ -52,7 +53,7 @@ export function useZipDownload() {
       controller.current = null
       setProgress(null)
     }
-  }, [])
+  }, [sign])
 
   const cancel = React.useCallback(() => controller.current?.abort(), [])
 

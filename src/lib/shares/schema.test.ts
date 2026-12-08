@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { createShareSchema, expiresAtFor, sharePath } from "@/lib/shares/schema"
+import { createShareSchema, expiresAtFor, sharePath, shareStatus, shareTokenSchema } from "@/lib/shares/schema"
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`
 
@@ -41,4 +41,23 @@ describe("expiresAtFor", () => {
 
 it("builds the public path", () => {
   expect(sharePath("abc")).toBe("/s/abc")
+})
+
+describe("shareStatus", () => {
+  const now = new Date("2026-12-08T00:00:00Z")
+  it("handles never, active and expired links", () => {
+    expect(shareStatus(null, now)).toEqual({ kind: "never" })
+    expect(shareStatus("2026-12-15T00:00:00Z", now)).toEqual({ kind: "active", daysLeft: 7 })
+    expect(shareStatus("2026-12-08T01:00:00Z", now)).toEqual({ kind: "active", daysLeft: 1 })
+    expect(shareStatus("2026-12-08T00:00:00Z", now)).toEqual({ kind: "expired" })
+    expect(shareStatus("not a date", now)).toEqual({ kind: "expired" })
+  })
+})
+
+describe("shareTokenSchema", () => {
+  it("accepts generated tokens only", () => {
+    expect(shareTokenSchema.safeParse("7wkCLlIaPYugdtMv2_-abc").success).toBe(true)
+    expect(shareTokenSchema.safeParse("short").success).toBe(false)
+    expect(shareTokenSchema.safeParse("../../etc/passwd-aaaaaaaaaaaa").success).toBe(false)
+  })
 })

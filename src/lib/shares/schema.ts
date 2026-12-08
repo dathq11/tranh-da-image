@@ -44,3 +44,27 @@ export function suggestShareTitle(count: number): string {
 export function sharePath(token: string): string {
   return `/s/${token}`
 }
+
+/** 16 random bytes in base64url are 22 chars; accept a little more for future tokens. */
+export const shareTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{22,64}$/)
+
+export type ShareStatus = { kind: "never" } | { kind: "active"; daysLeft: number } | { kind: "expired" }
+
+/** Link state for the share list and the public page. */
+export function shareStatus(expiresAt: string | null, now: Date): ShareStatus {
+  if (expiresAt === null) return { kind: "never" }
+  const remaining = new Date(expiresAt).getTime() - now.getTime()
+  if (!(remaining > 0)) return { kind: "expired" }
+  return { kind: "active", daysLeft: Math.ceil(remaining / (24 * 60 * 60 * 1000)) }
+}
+
+export function isShareOpen(expiresAt: string | null, now: Date): boolean {
+  return shareStatus(expiresAt, now).kind !== "expired"
+}
+
+/** Expiry choices on the share list: extend from now, or remove the limit. */
+export const extendShareSchema = z.object({ id: uuidSchema, expiry: z.enum(SHARE_EXPIRY_OPTIONS) })
+export const shareIdSchema = uuidSchema
+export const shareDownloadSchema = z.object({ id: uuidSchema, allowDownload: z.boolean() })
+
+export type ShareActionResult = { ok: true } | { ok: false; error: string }
