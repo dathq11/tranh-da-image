@@ -85,18 +85,40 @@ function allOf(conditions: Condition[]): string {
 }
 
 /**
- * rule.md §6: `(w ∈ W±t ∧ h ∈ H±t) ∨ (w ∈ H±t ∧ h ∈ W±t)`. The library always matches both
+ * Exact sizes: `(w = W ∧ h = H) ∨ (w = H ∧ h = W)`. The library always matches both
  * orientations (a slab can hang either way); `rotate: false` is kept for exact checks.
- * Several presets are alternatives, so they share one `or`.
+ * Several sizes are alternatives, so they share one `or`.
  */
-export function sizeTargetsExpr(targets: SizeTarget[], tolerance: number, rotate: boolean): string | null {
-  const around = (side: number): Bounds => ({ min: side - tolerance, max: side + tolerance })
+export function sizeTargetsExpr(targets: SizeTarget[], rotate: boolean): string | null {
+  const exactly = (side: number): Bounds => ({ min: side, max: side })
   const parts = new Set<string>()
   for (const { w, h } of targets) {
-    parts.add(allOf(sizeConditions(around(w), around(h))))
-    if (rotate) parts.add(allOf(sizeConditions(around(h), around(w))))
+    parts.add(allOf(sizeConditions(exactly(w), exactly(h))))
+    if (rotate) parts.add(allOf(sizeConditions(exactly(h), exactly(w))))
   }
   return parts.size > 0 ? [...parts].join(",") : null
+}
+
+/** A reversed range (Từ 150 Đến 100) is swapped rather than matching nothing. */
+function ordered({ min, max }: Bounds): Bounds {
+  return min !== null && max !== null && min > max ? { min: max, max: min } : { min, max }
+}
+
+/** Rộng/Cao "Trong khoảng" (min–max, either end optional). Also matches the swapped sides. */
+export function sizeRangeOps(
+  { wmin, wmax, hmin, hmax }: Pick<GalleryFilters, "wmin" | "wmax" | "hmin" | "hmax">,
+  rotate: boolean
+): FilterOp[] {
+  const width = ordered({ min: wmin, max: wmax })
+  const height = ordered({ min: hmin, max: hmax })
+  const normal = sizeConditions(width, height)
+  if (normal.length === 0) return []
+
+  const swapped = sizeConditions(height, width)
+  if (rotate && allOf(swapped) !== allOf(normal)) {
+    return [{ kind: "or", expr: `${allOf(normal)},${allOf(swapped)}` }]
+  }
+  return normal.map(({ column, operator, value }) => ({ kind: "filter", column, operator, value: String(value) }))
 }
 
 // ---------------------------------------------------------------------------
@@ -146,8 +168,9 @@ export function buildFilterOps(filters: GalleryFilters, { today }: { today: stri
   }
   if (filters.nocolor) ops.push({ kind: "filter", column: "colors", operator: "eq", value: "{}" })
 
-  const targets = sizeTargetsExpr(filters.kt, filters.tol, true)
+  const targets = sizeTargetsExpr(filters.kt, true)
   if (targets) ops.push({ kind: "or", expr: targets })
+  ops.push(...sizeRangeOps(filters, true))
   if (filters.nosize) ops.push({ kind: "or", expr: "size_w_cm.is.null,size_h_cm.is.null" })
 
   const range = resolveDateRange(filters, today)

@@ -40,11 +40,12 @@ describe("parseIsoDay", () => {
 describe("URL parsers", () => {
   it("ignore unknown literals and bad numbers", () => {
     expect(filterParsers.cm.parse("xeo")).toBeNull()
-    expect(filterParsers.tol.parse("3")).toBeNull()
+    expect(filterParsers.wmin.parse("abc")).toBeNull()
+    expect(filterParsers.wmin.parse("9999")).toBeNull()
+    expect(filterParsers.wmin.parse("120.5")).toBe(120.5)
   })
 
-  it("defaults: tolerance exact, any color", () => {
-    expect(filterParsers.tol.defaultValue).toBe(0)
+  it("defaults: any color", () => {
     expect(filterParsers.cm.defaultValue).toBe("any")
   })
 })
@@ -52,15 +53,16 @@ describe("URL parsers", () => {
 describe("filter groups", () => {
   it("counts only groups that change results", () => {
     expect(activeGroups(EMPTY_FILTERS)).toEqual([])
-    expect(activeGroups({ ...EMPTY_FILTERS, cm: "all", tol: 5 })).toEqual([])
+    expect(activeGroups({ ...EMPTY_FILTERS, cm: "all" })).toEqual([])
     expect(
-      activeGroups({ ...EMPTY_FILTERS, q: "td", colors: ["xam"], kt: [{ w: 60, h: 120 }], d: "7d", nosize: true })
-    ).toEqual(["q", "colors", "size", "date", "nosize"])
+      activeGroups({ ...EMPTY_FILTERS, q: "td", colors: ["xam"], kt: [{ w: 60, h: 120 }], d: "7d", nosize: true, hmin: 200 })
+    ).toEqual(["q", "colors", "size", "range", "date", "nosize"])
   })
 
   it("clearing a group also resets its modifiers", () => {
     expect(clearGroupPatch("colors")).toEqual({ colors: null, cm: null })
-    expect(clearGroupPatch("size")).toEqual({ kt: null, tol: null })
+    expect(clearGroupPatch("size")).toEqual({ kt: null })
+    expect(clearGroupPatch("range")).toEqual({ wmin: null, wmax: null, hmin: null, hmax: null })
   })
 
   it("clear all keeps sort out of the patch", () => {

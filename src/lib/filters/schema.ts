@@ -3,7 +3,7 @@ import {
   createParser,
   parseAsArrayOf,
   parseAsBoolean,
-  parseAsNumberLiteral,
+  parseAsFloat,
   parseAsString,
   parseAsStringLiteral,
 } from "nuqs/server"
@@ -29,9 +29,6 @@ export const sortParser = parseAsStringLiteral(SORT_VALUES).withDefault(DEFAULT_
 
 export const COLOR_MODES = ["any", "all"] as const
 export type ColorMode = (typeof COLOR_MODES)[number]
-
-export const TOLERANCES = [0, 2, 5, 10] as const
-export type Tolerance = (typeof TOLERANCES)[number]
 
 export const DATE_PRESETS = ["today", "7d", "30d", "year"] as const
 export type DatePreset = (typeof DATE_PRESETS)[number]
@@ -82,13 +79,25 @@ export function parseIsoDay(value: string): string | null {
 
 const isoDayParser = createParser({ parse: parseIsoDay, serialize: (value: string) => value })
 
+/** Size bound in cm; out-of-range values are dropped rather than clamped. */
+const cmParser = createParser({
+  parse: (value: string) => {
+    const parsed = parseAsFloat.parse(value)
+    return parsed !== null && parsed >= 0 && parsed <= SIZE_MAX_CM ? parsed : null
+  },
+  serialize: (value: number) => String(value),
+})
+
 /** Short URL keys: links get pasted into Zalo, keep them readable. */
 export const filterParsers = {
   q: parseAsString.withDefault(""),
   colors: parseAsArrayOf(parseAsString).withDefault([]),
   cm: parseAsStringLiteral(COLOR_MODES).withDefault("any"),
   kt: parseAsArrayOf(sizeTargetParser).withDefault([]),
-  tol: parseAsNumberLiteral(TOLERANCES).withDefault(0),
+  wmin: cmParser,
+  wmax: cmParser,
+  hmin: cmParser,
+  hmax: cmParser,
   d: parseAsStringLiteral(DATE_PRESETS),
   from: isoDayParser,
   to: isoDayParser,
@@ -102,7 +111,10 @@ export type GalleryFilters = {
   colors: string[]
   cm: ColorMode
   kt: SizeTarget[]
-  tol: Tolerance
+  wmin: number | null
+  wmax: number | null
+  hmin: number | null
+  hmax: number | null
   d: DatePreset | null
   from: string | null
   to: string | null
@@ -116,7 +128,10 @@ export const EMPTY_FILTERS: GalleryFilters = {
   colors: [],
   cm: "any",
   kt: [],
-  tol: 0,
+  wmin: null,
+  wmax: null,
+  hmin: null,
+  hmax: null,
   d: null,
   from: null,
   to: null,
@@ -126,14 +141,15 @@ export const EMPTY_FILTERS: GalleryFilters = {
 }
 
 /** Filter groups, used for the "Bộ lọc (N)" badge and per-chip removal. */
-export const FILTER_GROUPS = ["q", "colors", "size", "date", "type", "nosize", "nocolor"] as const
+export const FILTER_GROUPS = ["q", "colors", "size", "range", "date", "type", "nosize", "nocolor"] as const
 export type FilterGroup = (typeof FILTER_GROUPS)[number]
 
-/** URL keys reset when a group is removed. Modifiers (cm, tol) only matter with their group. */
+/** URL keys reset when a group is removed. Modifiers (cm) only matter with their group. */
 export const GROUP_KEYS: Record<FilterGroup, (keyof GalleryFilters)[]> = {
   q: ["q"],
   colors: ["colors", "cm"],
-  size: ["kt", "tol"],
+  size: ["kt"],
+  range: ["wmin", "wmax", "hmin", "hmax"],
   date: ["d", "from", "to"],
   type: ["type"],
   nosize: ["nosize"],
@@ -145,6 +161,7 @@ export function activeGroups(filters: GalleryFilters): FilterGroup[] {
     q: filters.q.trim() !== "",
     colors: filters.colors.length > 0,
     size: filters.kt.length > 0,
+    range: [filters.wmin, filters.wmax, filters.hmin, filters.hmax].some((v) => v !== null),
     date: filters.d !== null || filters.from !== null || filters.to !== null,
     type: filters.type.length > 0,
     nosize: filters.nosize,

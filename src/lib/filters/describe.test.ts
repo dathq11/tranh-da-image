@@ -13,8 +13,10 @@ describe("describeGroup", () => {
     expect(label("colors", { colors: ["xam", "trang", "den"], cm: "all" })).toBe("Màu (tất cả): Xám, Trắng +1")
   })
 
-  it("size presets with tolerance", () => {
-    expect(label("size", { kt: [{ w: 120, h: 240 }], tol: 5 })).toBe("KT: 120×240 ±5")
+  it("exact sizes and ranges", () => {
+    expect(label("size", { kt: [{ w: 120, h: 240 }] })).toBe("KT: 120×240")
+    expect(label("range", { wmin: 100, wmax: 150, hmin: 200 })).toBe("Rộng 100–150, Cao ≥ 200 cm")
+    expect(label("range", { hmax: 250 })).toBe("Cao ≤ 250 cm")
     expect(label("size", { kt: [{ w: 60.5, h: 120 }] })).toBe("KT: 60,5×120")
   })
 

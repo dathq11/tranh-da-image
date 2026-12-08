@@ -115,7 +115,7 @@ Màu nhấn **không** dùng đỏ/vàng/nâu đậm để tránh lẫn với m�
 ### 4.3 Trạng thái
 - **Đang tải:** skeleton đúng dạng card/row (12 item).
 - **Trống (chưa có ảnh):** minh hoạ + "Chưa có ảnh mẫu nào" + nút "Tải ảnh lên".
-- **Không có kết quả:** "Không tìm thấy ảnh phù hợp" + liệt kê filter đang áp dụng + gợi ý "Nới sai số kích thước lên ±10cm" / "Xoá bộ lọc màu".
+- **Không có kết quả:** "Không tìm thấy ảnh phù hợp" + liệt kê filter đang áp dụng + gợi ý "Tìm kích thước gần đúng (±10cm)" (chuyển 1 kích thước chính xác thành khoảng ±10cm) / "Xoá bộ lọc màu".
 - **Lỗi mạng:** banner nhẹ trên đầu lưới + "Thử lại".
 
 ## 5. FilterPanel
@@ -132,8 +132,10 @@ Thứ tự theo tần suất dùng (từ trên xuống). Gọn là chính:
    - Ô tròn nét đứt "Chưa gắn màu" cuối lưới swatch (tìm ảnh còn thiếu màu để bổ sung).
 2. **Kích thước**
    - Chip (mọi chip/segmented trong bộ lọc) khi chọn đổi sang nền `--primary` chữ trắng cho dễ nhận biết. Chip preset nhỏ (lấy từ 8 kích thước xuất hiện nhiều nhất trong DB, kèm số lượng): `60×120 (84)` `120×240 (52)` …
-   - Không lọc theo khoảng Rộng/Cao (đã bỏ theo yêu cầu khách). Khi đã chọn ít nhất 1 chip mới hiện thêm sai số:
-   - Sai số: segmented `Chính xác | ±2 | ±5 | ±10` cm.
+   - Segmented `Chính xác | Trong khoảng` trên cùng. Đổi chế độ thì xoá điều kiện của chế độ kia (không để lọc ẩn).
+   - **Chính xác:** chip preset + hàng nhập tay `[Rộng] × [Cao] [+ Thêm]` (thêm thành 1 chip). Khớp đúng kích thước, không sai số.
+   - **Trong khoảng:** `Rộng [Từ] – [Đến] cm`, `Cao [Từ] – [Đến] cm`; bỏ trống 1 ô = không giới hạn; áp dụng khi rời ô/Enter. Chip: `Rộng 100–150, Cao ≥ 200 cm`.
+   - Không có sai số ±cm (đã bỏ theo yêu cầu khách).
    - Chip nét đứt "Chưa có kích thước" cuối hàng chip (tìm ảnh còn thiếu kích thước để bổ sung).
    - Luôn tìm cả 2 chiều (chọn 297×196 ra cả ảnh ghi 196×297), không có ô tuỳ chọn xoay.
 3. **Ngày đăng:** chip `Hôm nay` `7 ngày` `30 ngày` `Năm nay` + date range picker (định dạng dd/MM/yyyy).
@@ -143,7 +145,7 @@ Mỗi option hiển thị **số lượng kết quả** (facet count) khi khả 
 
 Không có bộ lọc Tag (tag đã thành "Mô tả", tìm bằng ô search) và không có bộ lọc Hướng (đã bỏ); hướng Ngang/Dọc/Vuông vẫn hiện như thông tin trên thẻ, bảng và trang chi tiết.
 
-**ActiveFilterChips** trên toolbar: `Màu: Xám, Trắng ✕` `KT: 120×240 ±5 ✕` `30 ngày ✕` · `Xoá tất cả`.
+**ActiveFilterChips** trên toolbar: `Màu: Xám, Trắng ✕` `KT: 120×240 ✕` `Rộng 100–150 cm ✕` `30 ngày ✕` · `Xoá tất cả`.
 
 ## 6. Màn Tải ảnh lên
 

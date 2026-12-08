@@ -9,6 +9,7 @@ import {
   pgInList,
   presetRange,
   resolveDateRange,
+  sizeRangeOps,
   sizeTargetsExpr,
   todayInVietnam,
   type FilterOp,
@@ -69,43 +70,82 @@ describe("buildFilterOps", () => {
     })
   })
 
-  describe("size presets", () => {
+  describe("exact sizes", () => {
     it("exact without rotation", () => {
-      expect(sizeTargetsExpr([{ w: 120, h: 240 }], 0, false)).toBe(
+      expect(sizeTargetsExpr([{ w: 120, h: 240 }], false)).toBe(
         "and(size_w_cm.gte.120,size_w_cm.lte.120,size_h_cm.gte.240,size_h_cm.lte.240)"
       )
     })
 
-    it("tolerance widens both sides, rotation adds the swapped rectangle", () => {
-      expect(build({ kt: [{ w: 60, h: 120 }], tol: 5 })).toEqual([
+    it("the library always adds the swapped rectangle", () => {
+      expect(build({ kt: [{ w: 60, h: 120 }] })).toEqual([
         {
           kind: "or",
           expr:
-            "and(size_w_cm.gte.55,size_w_cm.lte.65,size_h_cm.gte.115,size_h_cm.lte.125)," +
-            "and(size_w_cm.gte.115,size_w_cm.lte.125,size_h_cm.gte.55,size_h_cm.lte.65)",
+            "and(size_w_cm.gte.60,size_w_cm.lte.60,size_h_cm.gte.120,size_h_cm.lte.120)," +
+            "and(size_w_cm.gte.120,size_w_cm.lte.120,size_h_cm.gte.60,size_h_cm.lte.60)",
         },
       ])
     })
 
     it("square sizes are not duplicated by rotation", () => {
-      expect(sizeTargetsExpr([{ w: 80, h: 80 }], 2, true)).toBe(
-        "and(size_w_cm.gte.78,size_w_cm.lte.82,size_h_cm.gte.78,size_h_cm.lte.82)"
+      expect(sizeTargetsExpr([{ w: 80, h: 80 }], true)).toBe(
+        "and(size_w_cm.gte.80,size_w_cm.lte.80,size_h_cm.gte.80,size_h_cm.lte.80)"
       )
     })
 
-    it("several presets are alternatives in one or", () => {
-      const expr = sizeTargetsExpr([{ w: 60, h: 120 }, { w: 120, h: 60 }], 0, true)
+    it("several sizes are alternatives in one or", () => {
+      const expr = sizeTargetsExpr([{ w: 60, h: 120 }, { w: 120, h: 60 }], true)
       expect(expr?.split("),and(")).toHaveLength(2)
     })
 
-    it("lower bounds never go negative and decimals stay clean", () => {
-      expect(sizeTargetsExpr([{ w: 5, h: 60.5 }], 10, false)).toBe(
-        "and(size_w_cm.gte.0,size_w_cm.lte.15,size_h_cm.gte.50.5,size_h_cm.lte.70.5)"
+    it("decimals stay clean", () => {
+      expect(sizeTargetsExpr([{ w: 60.5, h: 120 }], false)).toBe(
+        "and(size_w_cm.gte.60.5,size_w_cm.lte.60.5,size_h_cm.gte.120,size_h_cm.lte.120)"
       )
     })
+  })
 
-    it("tolerance alone does nothing", () => {
-      expect(build({ tol: 10 })).toEqual([])
+  describe("size ranges", () => {
+    const none = { wmin: null, wmax: null, hmin: null, hmax: null }
+
+    it("plain filters without rotation", () => {
+      expect(sizeRangeOps({ ...none, wmin: 100, hmax: 250 }, false)).toEqual([
+        filter("size_w_cm", "gte", "100"),
+        filter("size_h_cm", "lte", "250"),
+      ])
+    })
+
+    it("the library matches both orientations", () => {
+      expect(build({ wmin: 100, wmax: 150, hmin: 200, hmax: 250 })).toEqual([
+        {
+          kind: "or",
+          expr:
+            "and(size_w_cm.gte.100,size_w_cm.lte.150,size_h_cm.gte.200,size_h_cm.lte.250)," +
+            "and(size_w_cm.gte.200,size_w_cm.lte.250,size_h_cm.gte.100,size_h_cm.lte.150)",
+        },
+      ])
+    })
+
+    it("single bound with rotation", () => {
+      expect(sizeRangeOps({ ...none, hmin: 200 }, true)).toEqual([
+        { kind: "or", expr: "size_h_cm.gte.200,size_w_cm.gte.200" },
+      ])
+    })
+
+    it("a reversed range is swapped", () => {
+      expect(sizeRangeOps({ ...none, wmin: 150, wmax: 100 }, false)).toEqual([
+        filter("size_w_cm", "gte", "100"),
+        filter("size_w_cm", "lte", "150"),
+      ])
+    })
+
+    it("identical bounds on both sides need no rotation branch", () => {
+      expect(sizeRangeOps({ wmin: 50, wmax: 60, hmin: 50, hmax: 60 }, true)).toHaveLength(4)
+    })
+
+    it("no bounds → nothing", () => {
+      expect(sizeRangeOps(none, true)).toEqual([])
     })
   })
 

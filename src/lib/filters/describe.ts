@@ -14,6 +14,13 @@ export type FilterLabelLookups = {
   stoneTypeNames: Record<string, string>
 }
 
+function bound(min: number | null, max: number | null): string | null {
+  if (min !== null && max !== null) return min === max ? n(min) : `${n(Math.min(min, max))}–${n(Math.max(min, max))}`
+  if (min !== null) return `≥ ${n(min)}`
+  if (max !== null) return `≤ ${n(max)}`
+  return null
+}
+
 export function formatSizeTarget({ w, h }: SizeTarget): string {
   return `${n(w)}×${n(h)}`
 }
@@ -30,9 +37,12 @@ export function describeGroup(group: FilterGroup, filters: GalleryFilters, looku
       return `“${filters.q.trim()}”`
     case "colors":
       return `Màu${filters.cm === "all" && filters.colors.length > 1 ? " (tất cả)" : ""}: ${list(filters.colors, lookups.colorNames)}`
-    case "size": {
-      const tolerance = filters.tol > 0 ? ` ±${filters.tol}` : ""
-      return `KT: ${list(filters.kt.map(formatSizeTarget))}${tolerance}`
+    case "size":
+      return `KT: ${list(filters.kt.map(formatSizeTarget))}`
+    case "range": {
+      const w = bound(filters.wmin, filters.wmax)
+      const h = bound(filters.hmin, filters.hmax)
+      return `${[w && `Rộng ${w}`, h && `Cao ${h}`].filter(Boolean).join(", ")} cm`
     }
     case "date": {
       if (filters.d) return DATE_PRESET_LABELS[filters.d]

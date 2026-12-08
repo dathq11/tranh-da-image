@@ -31,7 +31,7 @@ const SECTION_LABELS: Record<Section, string> = {
 /** Which URL filter groups each section owns, for the summary shown on collapsed sections. */
 const SECTION_GROUPS: Record<Section, FilterGroup[]> = {
   colors: ["colors", "nocolor"],
-  size: ["size", "nosize"],
+  size: ["size", "range", "nosize"],
   date: ["date"],
   type: ["type"],
 }

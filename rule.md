@@ -59,8 +59,8 @@
 
 - Toàn bộ logic dựng query lọc nằm ở `lib/filters/build-query.ts`, có unit test cho từng điều kiện.
 - Màu: `any` → `colors && $1`; `all` → `colors @> $1`.
-- Kích thước với sai số `t` và `rotate=true`:
-  `(w between W-t and W+t and h between H-t and H+t) OR (w between H-t and H+t and h between W-t and W+t)`.
+- Kích thước chính xác (luôn `rotate=true`): `(w = W and h = H) OR (w = H and h = W)`.
+- Kích thước trong khoảng: `(w between Wmin and Wmax and h between Hmin and Hmax) OR (w between Hmin and Hmax and h between Wmin and Wmax)`; đầu nào bỏ trống thì bỏ điều kiện đó, khoảng ngược được đảo lại.
 - Tìm kiếm text: không phân biệt hoa thường **và không phân biệt dấu** (dùng `unaccent`), khớp tiền tố mã (`TD-12` → `TD-12%`).
 - Ngày: lưu `date`, hiển thị `dd/MM/yyyy`, xử lý múi giờ `Asia/Ho_Chi_Minh`.
 
