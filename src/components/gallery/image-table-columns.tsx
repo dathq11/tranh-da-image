@@ -77,6 +77,7 @@ export function buildColumns(lookups: GalleryLookups, detailQuery: string): Colu
       cell: ({ row }) => (
         <Link
           href={`/images/${encodeURIComponent(row.original.code)}${detailQuery}`}
+          prefetch={false}
           className="font-semibold tabular underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {row.original.code}

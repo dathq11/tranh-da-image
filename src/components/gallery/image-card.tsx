@@ -60,6 +60,8 @@ export const ImageCard = React.memo(function ImageCard({
     >
       <Link
         href={href}
+        // Each card would otherwise prefetch its detail page (auth + queries) on every scroll.
+        prefetch={false}
         data-selected={selected || undefined}
         onClick={(event) => {
           // Ctrl/Cmd+click keeps the browser's "open in new tab".
