@@ -204,7 +204,8 @@ Không có bộ lọc Tag (tag đã thành "Mô tả", tìm bằng ô search) v�
 
 ## 9b. Cài đặt `/settings`
 
-- Hai thẻ: **Bảng màu chuẩn** và **Loại đá**, mỗi thẻ có badge đếm và nút **Thêm** ở góc phải.
+- Admin thấy thêm thẻ **Người dùng** ở trên cùng: badge "N đang dùng", nút **Thêm người dùng**. Mỗi dòng: họ tên, "(bạn)", badge Quản trị/Nhân viên, badge "Đã khoá", email · lần đăng nhập cuối; nút Sửa (Dialog: họ tên + segmented Nhân viên/Quản trị), Đặt lại mật khẩu (Dialog, mật khẩu ngẫu nhiên 12 ký tự + nút copy), Khoá/Mở khoá (AlertDialog khi khoá). Không có xoá: khoá giữ lại ảnh và người đăng. Admin không tự bỏ quyền quản trị hay tự khoá được mình.
+- Thẻ **Bảng màu chuẩn** và **Loại đá**, mỗi thẻ có badge đếm và nút **Thêm** ở góc phải.
 - Admin: mỗi dòng có Sửa (Dialog) và Xoá (AlertDialog). Màu có thêm ↑/↓ để đổi thứ tự hiển thị trong bộ lọc và ô chọn màu; Dialog màu gồm tên + ô chọn màu + mã hex.
 - Không xoá được mục đang có ảnh dùng: toast báo "Đang dùng cho N ảnh — …".
 - Slug sinh từ tên khi tạo và không đổi về sau (ảnh và link lọc lưu slug); sửa chỉ đổi tên/màu hiển thị.

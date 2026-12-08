@@ -54,7 +54,7 @@ src/
       upload/page.tsx       # Upload hàng loạt + review
       images/[code]/page.tsx# Chi tiết ảnh
       shares/page.tsx       # Quản lý link chia sẻ
-      settings/             # Danh mục màu, loại đá, user (admin)
+      settings/             # Danh mục màu, loại đá, người dùng (admin: thêm, đổi quyền, đặt lại mật khẩu, khoá)
     s/[token]/page.tsx      # Trang chia sẻ công khai cho khách
     api/
       ocr/route.ts          # OCR bằng AI vision (OpenAI) — sau feature flag

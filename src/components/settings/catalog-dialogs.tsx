@@ -37,7 +37,7 @@ type DialogShellProps = {
   children: React.ReactNode
 }
 
-function DialogShell({ open, onOpenChange, title, description, pending, submitLabel, onSubmit, children }: DialogShellProps) {
+export function DialogShell({ open, onOpenChange, title, description, pending, submitLabel, onSubmit, children }: DialogShellProps) {
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <DialogContent className="sm:max-w-md">
