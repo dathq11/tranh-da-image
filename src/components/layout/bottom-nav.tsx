@@ -6,9 +6,13 @@ import { usePathname } from "next/navigation"
 import { NAV_ITEMS, isNavActive } from "@/components/layout/nav-items"
 import { cn } from "@/lib/utils"
 
-/** Mobile/tablet navigation (< lg). Fixed to the bottom with iOS safe-area padding. */
+/**
+ * Mobile/tablet navigation (< lg). Fixed to the bottom with iOS safe-area padding.
+ * Hidden on the image detail page, whose own action bar (Tải / Copy) takes this slot.
+ */
 export function BottomNav() {
   const pathname = usePathname()
+  if (pathname.startsWith("/images/")) return null
 
   return (
     <nav

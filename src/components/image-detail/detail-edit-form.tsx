@@ -25,6 +25,11 @@ type DetailEditFormProps = {
   serverError: FieldErrorFromServer
   onSubmit: (values: EditFormValues) => void
   onCancel: () => void
+  /**
+   * "sheet" (mobile bottom sheet): no autofocus, so the keyboard doesn't cover the form as it
+   * opens, and Huỷ / Lưu stick to the bottom so they're reachable without scrolling.
+   */
+  variant?: "panel" | "sheet"
 }
 
 /** Edit mode of the detail panel (design.md §7 [Sửa]); validated with the same zod schema as the server. */
@@ -36,7 +41,9 @@ export function DetailEditForm({
   serverError,
   onSubmit,
   onCancel,
+  variant = "panel",
 }: DetailEditFormProps) {
+  const inSheet = variant === "sheet"
   const form = useForm<EditFormFields, unknown, EditFormValues>({
     resolver: zodResolver(editFormSchema),
     defaultValues,
@@ -60,7 +67,7 @@ export function DetailEditForm({
       <FieldGroup className="gap-4">
         <Field data-invalid={Boolean(errors.code)}>
           <FieldLabel htmlFor="edit-code">Mã</FieldLabel>
-          <Input id="edit-code" autoFocus className="font-mono uppercase" aria-invalid={Boolean(errors.code)} {...form.register("code")} />
+          <Input id="edit-code" autoFocus={!inSheet} className="font-mono uppercase" aria-invalid={Boolean(errors.code)} {...form.register("code")} />
           <FieldError errors={[errors.code]} />
         </Field>
         <Field data-invalid={Boolean(errors.title)}>
@@ -122,11 +129,19 @@ export function DetailEditForm({
           <Textarea id="edit-note" rows={3} placeholder="vd Vân mây xám, mặt bóng, hợp phòng khách" {...form.register("note")} />
           <FieldError errors={[errors.note]} />
         </Field>
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onCancel}>
+        <div
+          className={
+            inSheet
+              ? "sticky bottom-0 -mx-4 grid grid-cols-2 gap-2 border-t bg-popover px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+              : "flex justify-end gap-2"
+          }
+        >
+          <Button type="button" variant="outline" size={inSheet ? "lg" : "default"} onClick={onCancel}>
             Huỷ
           </Button>
-          <Button type="submit">Lưu thay đổi</Button>
+          <Button type="submit" size={inSheet ? "lg" : "default"}>
+            Lưu thay đổi
+          </Button>
         </div>
       </FieldGroup>
     </form>

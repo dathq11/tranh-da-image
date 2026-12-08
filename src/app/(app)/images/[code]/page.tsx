@@ -1,13 +1,10 @@
-import { ArrowLeftIcon } from "lucide-react"
 import type { Metadata } from "next"
-import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
 import { ImageDetail } from "@/components/image-detail/image-detail"
 import { SimilarImages, SimilarImagesSkeleton } from "@/components/image-detail/similar-images"
 import { PageContainer } from "@/components/layout/page-header"
-import { buttonVariants } from "@/components/ui/button"
 import { requireUser } from "@/lib/auth/session"
 import { isValidCode, normalizeCode } from "@/lib/code/generate-code"
 import { todayInVietnam } from "@/lib/date/vietnam"
@@ -67,10 +64,6 @@ export default async function ImageDetailPage({ params, searchParams }: PageProp
 
   return (
     <PageContainer className="gap-6">
-      <Link href={`/${query}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2 w-fit" })}>
-        <ArrowLeftIcon aria-hidden />
-        Thư viện ảnh
-      </Link>
       <ImageDetail
         // Remount after a save so the optimistic state restarts from the server's values.
         key={`${image.id}:${image.updated_at}`}

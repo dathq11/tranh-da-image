@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronLeftIcon, ChevronRightIcon, CopyIcon, DownloadIcon, Link2Icon, PencilIcon, Trash2Icon } from "lucide-react"
+import { ArrowLeftIcon, CopyIcon, DownloadIcon, Link2Icon, PencilIcon, Trash2Icon } from "lucide-react"
 import Link from "next/link"
 import { preload } from "react-dom"
 import { useRouter } from "next/navigation"
@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { LG_QUERY, useMediaQuery } from "@/hooks/use-media-query"
 import { formatSize, imageAlt } from "@/lib/gallery/format"
 import type { EditableImage } from "@/lib/images/edit-schema"
 import type { ColorOption } from "@/types/gallery"
@@ -70,90 +72,141 @@ export function ImageDetail(props: ImageDetailProps) {
 
   const colorNames = facts.colors.flatMap((slug) => (colorLookup[slug] ? [colorLookup[slug].name_vi] : []))
 
+  const isDesktop = useMediaQuery(LG_QUERY)
+  // Focus the sheet body, not the first input: on phones that would pop the keyboard over the form.
+  const sheetBodyRef = React.useRef<HTMLDivElement>(null)
+  const prevHref = props.prevCode ? href(props.prevCode) : null
+  const nextHref = props.nextCode ? href(props.nextCode) : null
+  const cancelEdit = () => {
+    setEditing(false)
+    setServerError(null)
+  }
+  const editForm = (
+    <DetailEditForm
+      defaultValues={formFields}
+      colors={colors}
+      stoneTypes={stoneTypes}
+      today={props.today}
+      serverError={serverError}
+      onSubmit={save}
+      onCancel={cancelEdit}
+      variant={isDesktop ? "panel" : "sheet"}
+    />
+  )
+
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_24rem]">
-      <div className="flex min-w-0 flex-col gap-2">
-        <ImageViewer
-          mediumUrl={props.mediumUrl}
-          originalUrl={`${downloadUrl}&inline=1`}
-          alt={imageAlt(code, colorNames, formatSize(facts.sizeW, facts.sizeH))}
-          width={image.px_width}
-          height={image.px_height}
-        />
-        {image.palette_hex.length > 0 && (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            Màu trích từ ảnh
-            <span className="flex h-3 w-40 overflow-hidden rounded-sm border">
-              {image.palette_hex.map((hex) => (
-                <span key={hex} aria-hidden className="flex-1" style={{ backgroundColor: hex }} />
-              ))}
-            </span>
-          </div>
-        )}
+    <div className="flex flex-col gap-4">
+      {/* Header: back on the left; share / delete on the right, away from the photo arrows. */}
+      <div className="flex items-center justify-between gap-2">
+        <Link href={`/${query}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2" })}>
+          <ArrowLeftIcon aria-hidden />
+          Thư viện ảnh
+        </Link>
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="sm" onClick={() => setShareOpen(true)}>
+            <Link2Icon aria-hidden />
+            Chia sẻ
+          </Button>
+          {props.canDelete && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground hover:text-destructive"
+              onClick={() => setConfirmDelete(true)}
+            >
+              <Trash2Icon aria-hidden />
+              Xoá
+            </Button>
+          )}
+        </div>
       </div>
 
-      <aside className="flex flex-col gap-4 rounded-xl border bg-surface p-4 lg:sticky lg:top-[calc(var(--spacing-topbar)+1rem)]">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h1 className="font-mono text-xl font-semibold tabular">{code}</h1>
-            {title && <p className="text-sm text-muted-foreground">{title}</p>}
-          </div>
-          <div className="flex shrink-0 items-center gap-1">
-            <NavButton href={props.prevCode ? href(props.prevCode) : null} label="Ảnh trước" icon={<ChevronLeftIcon aria-hidden />} />
-            <NavButton href={props.nextCode ? href(props.nextCode) : null} label="Ảnh sau" icon={<ChevronRightIcon aria-hidden />} />
-            {!editing && (
-              <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="flex min-w-0 flex-col gap-2">
+          <ImageViewer
+            mediumUrl={props.mediumUrl}
+            originalUrl={`${downloadUrl}&inline=1`}
+            alt={imageAlt(code, colorNames, formatSize(facts.sizeW, facts.sizeH))}
+            width={image.px_width}
+            height={image.px_height}
+            prevHref={prevHref}
+            nextHref={nextHref}
+          />
+          {image.palette_hex.length > 0 && (
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              Màu trích từ ảnh
+              <span className="flex h-3 w-40 overflow-hidden rounded-sm border">
+                {image.palette_hex.map((hex) => (
+                  <span key={hex} aria-hidden className="flex-1" style={{ backgroundColor: hex }} />
+                ))}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <aside className="flex flex-col gap-4 rounded-xl border bg-surface p-4 lg:sticky lg:top-[calc(var(--spacing-topbar)+1rem)]">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h1 className="font-mono text-xl font-semibold tabular">{code}</h1>
+              {title && <p className="text-sm text-muted-foreground">{title}</p>}
+            </div>
+            {!(editing && isDesktop) && (
+              <Button variant="outline" size="sm" className="shrink-0" onClick={() => setEditing(true)}>
                 <PencilIcon aria-hidden />
                 Sửa
               </Button>
             )}
           </div>
-        </div>
 
-        {editing ? (
-          <DetailEditForm
-            defaultValues={formFields}
-            colors={colors}
-            stoneTypes={stoneTypes}
-            today={props.today}
-            serverError={serverError}
-            onSubmit={save}
-            onCancel={() => {
-              setEditing(false)
-              setServerError(null)
-            }}
-          />
-        ) : (
-          <>
-            <DetailInfo facts={facts} colors={colorLookup} stoneTypes={typeLookup} creatorName={props.creatorName} />
-            <div className="flex flex-col gap-2 border-t pt-4">
-              <a href={downloadUrl} className={buttonVariants({ size: "lg", className: "w-full" })}>
-                <DownloadIcon aria-hidden />
-                Tải ảnh gốc
-              </a>
-              <div className="flex gap-2">
-                <Button variant="outline" className="flex-1" onClick={() => void copy()}>
+          {editing && isDesktop ? (
+            editForm
+          ) : (
+            <>
+              <DetailInfo facts={facts} colors={colorLookup} stoneTypes={typeLookup} creatorName={props.creatorName} />
+              {/* Desktop actions; below lg they live in the fixed bar at the bottom. */}
+              <div className="hidden flex-col gap-2 border-t pt-4 lg:flex">
+                <a href={downloadUrl} className={buttonVariants({ size: "lg", className: "w-full" })}>
+                  <DownloadIcon aria-hidden />
+                  Tải ảnh gốc
+                </a>
+                <Button variant="outline" size="lg" className="w-full" onClick={() => void copy()}>
                   <CopyIcon aria-hidden />
                   Copy ảnh
                 </Button>
-                <Button variant="outline" className="flex-1" onClick={() => setShareOpen(true)}>
-                  <Link2Icon aria-hidden />
-                  Chia sẻ
-                </Button>
-                {props.canDelete && (
-                  <Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setConfirmDelete(true)}>
-                    <Trash2Icon aria-hidden />
-                    Xoá
-                  </Button>
-                )}
+                <p className="text-xs text-muted-foreground">
+                  Phím tắt: <Kbd>E</Kbd> sửa · <Kbd>D</Kbd> tải · <Kbd>C</Kbd> copy · <Kbd>←</Kbd> <Kbd>→</Kbd> ảnh trước/sau
+                </p>
               </div>
-              <p className="hidden text-xs text-muted-foreground lg:block">
-                Phím tắt: <Kbd>E</Kbd> sửa · <Kbd>D</Kbd> tải · <Kbd>C</Kbd> copy · <Kbd>←</Kbd> <Kbd>→</Kbd> ảnh trước/sau
-              </p>
-            </div>
-          </>
-        )}
-      </aside>
+            </>
+          )}
+        </aside>
+      </div>
+
+      {/* < lg: replaces the bottom nav on this page (BottomNav hides itself on /images/…). */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-surface pb-safe lg:hidden">
+        <div className="mx-auto grid h-bottom-nav max-w-lg grid-cols-2 items-center gap-2 px-4">
+          <a href={downloadUrl} className={buttonVariants({ size: "lg", className: "w-full" })}>
+            <DownloadIcon aria-hidden />
+            Tải ảnh gốc
+          </a>
+          <Button variant="outline" size="lg" className="w-full" onClick={() => void copy()}>
+            <CopyIcon aria-hidden />
+            Copy ảnh
+          </Button>
+        </div>
+      </div>
+
+      {/* < lg: edit in a bottom sheet; saving closes it and stays on this image. */}
+      <Sheet open={editing && !isDesktop} onOpenChange={(open) => !open && cancelEdit()}>
+        <SheetContent side="bottom" initialFocus={sheetBodyRef} className="max-h-[90dvh] gap-0 overflow-y-auto rounded-t-2xl">
+          <SheetHeader className="border-b">
+            <SheetTitle>Sửa ảnh {code}</SheetTitle>
+          </SheetHeader>
+          <div ref={sheetBodyRef} tabIndex={-1} className="px-4 pt-4 outline-none">
+            {!isDesktop && editForm}
+          </div>
+        </SheetContent>
+      </Sheet>
 
       <ShareDialog open={shareOpen} onOpenChange={setShareOpen} images={[{ id: image.id, code }]} />
 
@@ -172,21 +225,5 @@ export function ImageDetail(props: ImageDetailProps) {
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  )
-}
-
-function NavButton({ href, label, icon }: { href: string | null; label: string; icon: React.ReactNode }) {
-  if (!href) {
-    return (
-      <Button variant="ghost" size="icon-sm" aria-label={label} disabled>
-        {icon}
-      </Button>
-    )
-  }
-  return (
-    // Prefetch the whole neighbour page so ←/→ switch without waiting on the server.
-    <Link href={href} prefetch aria-label={label} className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
-      {icon}
-    </Link>
   )
 }

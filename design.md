@@ -183,6 +183,10 @@ Không có bộ lọc Tag (tag đã thành "Mô tả", tìm bằng ô search) v�
 │ Ảnh tương tự (cùng màu, kích thước gần)  ▢ ▢ ▢ ▢ ▢ ▢ │
 └──────────────────────────────────────────────────────┘
 ```
+- Header trang: **← Thư viện ảnh** bên trái; **Chia sẻ** · **Xoá** bên phải (mọi kích thước màn hình).
+- Nút **‹ ›** (ảnh trước/sau) nằm hai bên **trong vùng ảnh**, tròn 40px, ẩn ở đầu/cuối danh sách — tách xa nút **Sửa** để không bấm nhầm.
+- **< lg:** ẩn bottom nav; thay bằng thanh cố định dưới cùng **[⬇ Tải ảnh gốc] [⧉ Copy ảnh]**. Bấm **Sửa** mở **bottom sheet** (cao tối đa 90dvh, cuộn được, Huỷ/Lưu dính đáy, không tự bật bàn phím); Lưu → đóng sheet, ở lại ảnh đang xem.
+- **≥ lg:** Tải/Copy nằm trong panel bên phải; Sửa chuyển panel sang form ngay tại chỗ.
 - Bảng màu trích xuất (`palette_hex`) hiển thị dạng dải nhỏ dưới ảnh.
 - Phím tắt: `E` sửa, `D` tải, `C` copy ảnh, `←/→` ảnh trước/sau trong kết quả lọc.
 

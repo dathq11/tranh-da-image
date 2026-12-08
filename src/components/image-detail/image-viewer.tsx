@@ -1,10 +1,11 @@
 "use client"
 
-import { ImageOffIcon, Maximize2Icon, MinusIcon, PlusIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, ImageOffIcon, Maximize2Icon, MinusIcon, PlusIcon } from "lucide-react"
+import Link from "next/link"
 import * as React from "react"
 
 import { useZoomPan, MAX_SCALE } from "@/components/image-detail/use-zoom-pan"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
@@ -19,10 +20,13 @@ type ImageViewerProps = {
   alt: string
   width: number | null
   height: number | null
+  /** Previous / next image in the library order; null at either end. */
+  prevHref?: string | null
+  nextHref?: string | null
 }
 
 /** design.md §7: large photo with zoom/pan (wheel, drag, pinch, double-click). No filters applied. */
-export function ImageViewer({ mediumUrl, originalUrl, alt, width, height }: ImageViewerProps) {
+export function ImageViewer({ mediumUrl, originalUrl, alt, width, height, prevHref = null, nextHref = null }: ImageViewerProps) {
   const { ref, transform, handlers, zoomBy, reset } = useZoomPan()
   const [original, setOriginal] = React.useState<"idle" | "loading" | "ready" | "failed">("idle")
   const zoomed = transform.scale > 1
@@ -74,6 +78,9 @@ export function ImageViewer({ mediumUrl, originalUrl, alt, width, height }: Imag
         )}
       </div>
 
+      <SideArrow href={prevHref} label="Ảnh trước" side="left" />
+      <SideArrow href={nextHref} label="Ảnh sau" side="right" />
+
       <div className="absolute right-3 bottom-3 flex items-center gap-2">
         {original === "loading" && (
           <span className="flex items-center gap-1.5 rounded-md bg-surface/90 px-2 py-1 text-xs text-muted-foreground">
@@ -94,5 +101,31 @@ export function ImageViewer({ mediumUrl, originalUrl, alt, width, height }: Imag
         </ButtonGroup>
       </div>
     </div>
+  )
+}
+
+/**
+ * ‹ › on the photo's edges, far from "Sửa" so they aren't tapped by mistake. Hidden at either end
+ * of the list. Prefetches the neighbour page so the switch doesn't wait on the server.
+ */
+function SideArrow({ href, label, side }: { href: string | null; label: string; side: "left" | "right" }) {
+  if (!href) return null
+  return (
+    <Link
+      href={href}
+      prefetch
+      scroll={false}
+      aria-label={label}
+      // cn() after buttonVariants so rounded-full wins over the variant's rounded-md.
+      className={cn(
+        buttonVariants({ variant: "outline", size: "icon-lg" }),
+        // Centred with top, not -translate-y-1/2: the button's :active translate would override it
+        // and make it jump under the pointer mid-click.
+        "absolute top-[calc(50%-1.25rem)] rounded-full bg-surface/90 shadow-sm backdrop-blur-sm",
+        side === "left" ? "left-3" : "right-3"
+      )}
+    >
+      {side === "left" ? <ChevronLeftIcon aria-hidden /> : <ChevronRightIcon aria-hidden />}
+    </Link>
   )
 }
