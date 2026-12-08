@@ -182,7 +182,7 @@ create table profiles (
 4. **Upload hàng loạt:**
    - Kéo-thả nhiều ảnh (tối đa 200/lần, ≤ 25MB/ảnh, JPG/PNG/HEIC/WebP).
    - Với mỗi ảnh, chạy song song (giới hạn 3 worker): trích màu → OCR → parse kích thước → điền gợi ý.
-   - Bảng review: mỗi dòng 1 ảnh, sửa được Mã/Màu/Kích thước/Loại/Tag/Ngày đăng. Trường do máy gợi ý có badge "Tự động" + độ tin cậy.
+   - Bảng review: mỗi dòng 1 ảnh, sửa được Mã/Màu/Kích thước/Loại/Tag/Ngày đăng. Ô do máy gợi ý chỉ được điền sẵn (không badge, không %).
    - "Áp dụng cho các dòng đã chọn" (vd cùng loại đá, cùng ngày).
    - Lưu: upload ảnh gốc → server tạo thumb/medium bằng sharp → insert DB. Có progress theo từng ảnh, retry khi lỗi.
 5. **Chi tiết ảnh:** xem lớn (zoom), sửa thông tin, tải ảnh gốc, copy ảnh vào clipboard, "Ảnh tương tự" (cùng màu + kích thước gần).
