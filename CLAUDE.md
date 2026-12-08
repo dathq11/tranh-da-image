@@ -174,7 +174,6 @@ create table profiles (
    - Tìm nhanh theo mã/tiêu đề/ghi chú (debounce 250ms).
    - Màu: chọn nhiều, chế độ **Có bất kỳ** (`&&`) / **Có tất cả** (`@>`).
    - Kích thước: chọn nhanh preset phổ biến (chip) + **sai số ±cm**, luôn khớp cả W×H và H×W (không có tuỳ chọn xoay). Không có ô lọc khoảng Rộng/Cao (khách không cần).
-   - Hướng: Ngang / Dọc / Vuông.
    - Ngày đăng: hôm nay, 7 ngày, 30 ngày, tuỳ chọn khoảng.
    - Loại đá, tag.
    - Mọi filter đồng bộ lên URL (`nuqs`) → copy link là ra đúng kết quả.

@@ -39,7 +39,7 @@ describe("parseIsoDay", () => {
 
 describe("URL parsers", () => {
   it("ignore unknown literals and bad numbers", () => {
-    expect(filterParsers.o.parse("xeo")).toBeNull()
+    expect(filterParsers.cm.parse("xeo")).toBeNull()
     expect(filterParsers.tol.parse("3")).toBeNull()
   })
 

@@ -33,9 +33,6 @@ export type ColorMode = (typeof COLOR_MODES)[number]
 export const TOLERANCES = [0, 2, 5, 10] as const
 export type Tolerance = (typeof TOLERANCES)[number]
 
-export const ORIENTATIONS = ["ngang", "doc", "vuong"] as const
-export type Orientation = (typeof ORIENTATIONS)[number]
-
 export const DATE_PRESETS = ["today", "7d", "30d", "year"] as const
 export type DatePreset = (typeof DATE_PRESETS)[number]
 
@@ -92,7 +89,6 @@ export const filterParsers = {
   cm: parseAsStringLiteral(COLOR_MODES).withDefault("any"),
   kt: parseAsArrayOf(sizeTargetParser).withDefault([]),
   tol: parseAsNumberLiteral(TOLERANCES).withDefault(0),
-  o: parseAsStringLiteral(ORIENTATIONS),
   d: parseAsStringLiteral(DATE_PRESETS),
   from: isoDayParser,
   to: isoDayParser,
@@ -108,7 +104,6 @@ export type GalleryFilters = {
   cm: ColorMode
   kt: SizeTarget[]
   tol: Tolerance
-  o: Orientation | null
   d: DatePreset | null
   from: string | null
   to: string | null
@@ -124,7 +119,6 @@ export const EMPTY_FILTERS: GalleryFilters = {
   cm: "any",
   kt: [],
   tol: 0,
-  o: null,
   d: null,
   from: null,
   to: null,
@@ -135,7 +129,7 @@ export const EMPTY_FILTERS: GalleryFilters = {
 }
 
 /** Filter groups, used for the "Bộ lọc (N)" badge and per-chip removal. */
-export const FILTER_GROUPS = ["q", "colors", "size", "o", "date", "type", "tags", "nosize", "nocolor"] as const
+export const FILTER_GROUPS = ["q", "colors", "size", "date", "type", "tags", "nosize", "nocolor"] as const
 export type FilterGroup = (typeof FILTER_GROUPS)[number]
 
 /** URL keys reset when a group is removed. Modifiers (cm, tol) only matter with their group. */
@@ -143,7 +137,6 @@ export const GROUP_KEYS: Record<FilterGroup, (keyof GalleryFilters)[]> = {
   q: ["q"],
   colors: ["colors", "cm"],
   size: ["kt", "tol"],
-  o: ["o"],
   date: ["d", "from", "to"],
   type: ["type"],
   tags: ["tags"],
@@ -156,7 +149,6 @@ export function activeGroups(filters: GalleryFilters): FilterGroup[] {
     q: filters.q.trim() !== "",
     colors: filters.colors.length > 0,
     size: filters.kt.length > 0,
-    o: filters.o !== null,
     date: filters.d !== null || filters.from !== null || filters.to !== null,
     type: filters.type.length > 0,
     tags: filters.tags.length > 0,

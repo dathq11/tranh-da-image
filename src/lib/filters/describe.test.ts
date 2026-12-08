@@ -27,7 +27,6 @@ describe("describeGroup", () => {
 
   it("others", () => {
     expect(label("q", { q: " td-12 " })).toBe("“td-12”")
-    expect(label("o", { o: "doc" })).toBe("Dọc")
     expect(label("type", { type: ["marble", "x"] })).toBe("Loại: Marble, x")
     expect(label("nocolor", {})).toBe("Chưa gắn màu")
   })

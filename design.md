@@ -134,13 +134,14 @@ Thứ tự theo tần suất dùng (từ trên xuống). Gọn là chính:
    - Không lọc theo khoảng Rộng/Cao (đã bỏ theo yêu cầu khách). Khi đã chọn ít nhất 1 chip mới hiện thêm sai số:
    - Sai số: segmented `Chính xác | ±2 | ±5 | ±10` cm.
    - Luôn tìm cả 2 chiều (chọn 297×196 ra cả ảnh ghi 196×297), không có ô tuỳ chọn xoay.
-3. **Hướng:** segmented `Tất cả | Ngang | Dọc | Vuông` (icon hình chữ nhật minh hoạ).
-4. **Ngày đăng:** chip `Hôm nay` `7 ngày` `30 ngày` `Năm nay` + date range picker (định dạng dd/MM/yyyy).
-5. **Loại đá:** checkbox list có ô tìm nếu > 8 mục.
-6. **Tag:** combobox chọn nhiều.
-7. **Dọn dữ liệu:** "Chưa có kích thước", "Chưa gắn màu" (giúp dọn dữ liệu).
+3. **Ngày đăng:** chip `Hôm nay` `7 ngày` `30 ngày` `Năm nay` + date range picker (định dạng dd/MM/yyyy).
+4. **Loại đá:** checkbox list có ô tìm nếu > 8 mục.
+5. **Tag:** combobox chọn nhiều.
+6. **Dọn dữ liệu:** "Chưa có kích thước", "Chưa gắn màu" (giúp dọn dữ liệu).
 
 Mỗi option hiển thị **số lượng kết quả** (facet count) khi khả thi. Số lượng cập nhật theo các filter khác.
+
+Không có bộ lọc Hướng (đã bỏ); hướng Ngang/Dọc/Vuông vẫn hiện như thông tin trên thẻ, bảng và trang chi tiết.
 
 **ActiveFilterChips** trên toolbar: `Màu: Xám, Trắng ✕` `KT: 120×240 ±5 ✕` `30 ngày ✕` · `Xoá tất cả`.
 

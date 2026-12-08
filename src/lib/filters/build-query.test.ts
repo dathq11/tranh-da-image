@@ -113,10 +113,6 @@ describe("buildFilterOps", () => {
     expect(build({ nosize: true })).toEqual([{ kind: "or", expr: "size_w_cm.is.null,size_h_cm.is.null" }])
   })
 
-  it("orientation", () => {
-    expect(build({ o: "doc" })).toEqual([filter("orientation", "eq", "doc")])
-  })
-
   describe("dates", () => {
     it("preset → inclusive range ending today", () => {
       expect(build({ d: "7d" })).toEqual([
@@ -170,12 +166,11 @@ describe("buildFilterOps", () => {
   })
 
   it("combines groups with AND", () => {
-    const ops = build({ q: "xam", colors: ["xam"], kt: [{ w: 60, h: 120 }], o: "doc", d: "today" })
+    const ops = build({ q: "xam", colors: ["xam"], kt: [{ w: 60, h: 120 }], d: "today" })
     expect(ops.map((op) => (op.kind === "or" ? "or" : op.column))).toEqual([
       "search_text",
       "colors",
       "or",
-      "orientation",
       "posted_at",
       "posted_at",
     ])

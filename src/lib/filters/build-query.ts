@@ -150,8 +150,6 @@ export function buildFilterOps(filters: GalleryFilters, { today }: { today: stri
   if (targets) ops.push({ kind: "or", expr: targets })
   if (filters.nosize) ops.push({ kind: "or", expr: "size_w_cm.is.null,size_h_cm.is.null" })
 
-  if (filters.o) ops.push({ kind: "filter", column: "orientation", operator: "eq", value: filters.o })
-
   const range = resolveDateRange(filters, today)
   if (range.from) ops.push({ kind: "filter", column: "posted_at", operator: "gte", value: range.from })
   if (range.to) ops.push({ kind: "filter", column: "posted_at", operator: "lte", value: range.to })

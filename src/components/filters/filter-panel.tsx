@@ -6,7 +6,6 @@ import { z } from "zod"
 import { ColorFilter } from "@/components/filters/color-filter"
 import { DataQualityFilter } from "@/components/filters/data-quality-filter"
 import { DateFilter } from "@/components/filters/date-filter"
-import { OrientationFilter } from "@/components/filters/orientation-filter"
 import { SearchFilter } from "@/components/filters/search-filter"
 import { SizeFilter } from "@/components/filters/size-filter"
 import { StoneTypeFilter } from "@/components/filters/stone-type-filter"
@@ -21,13 +20,12 @@ import { describeGroup } from "@/lib/filters/describe"
 import type { FilterGroup } from "@/lib/filters/schema"
 import type { GalleryLookups } from "@/types/gallery"
 
-const SECTIONS = ["colors", "size", "orientation", "date", "type", "tags", "other"] as const
+const SECTIONS = ["colors", "size", "date", "type", "tags", "other"] as const
 type Section = (typeof SECTIONS)[number]
 
 const SECTION_LABELS: Record<Section, string> = {
   colors: "Màu sắc",
   size: "Kích thước",
-  orientation: "Hướng",
   date: "Ngày đăng",
   type: "Loại đá",
   tags: "Tag",
@@ -38,7 +36,6 @@ const SECTION_LABELS: Record<Section, string> = {
 const SECTION_GROUPS: Record<Section, FilterGroup[]> = {
   colors: ["colors"],
   size: ["size"],
-  orientation: ["o"],
   date: ["date"],
   type: ["type"],
   tags: ["tags"],
@@ -74,7 +71,6 @@ export function FilterPanel({ api, lookups, onCollapse }: FilterPanelProps) {
   const content: Record<Section, React.ReactNode> = {
     colors: <ColorFilter filters={filters} setFilters={setFilters} colors={Object.values(lookups.colors)} />,
     size: <SizeFilter filters={filters} setFilters={setFilters} presets={sizePresets} />,
-    orientation: <OrientationFilter value={filters.o} setFilters={setFilters} />,
     date: <DateFilter filters={filters} setFilters={setFilters} today={today} />,
     type: (
       <StoneTypeFilter

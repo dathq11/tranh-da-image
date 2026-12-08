@@ -4,7 +4,7 @@ import {
   type GalleryFilters,
   type SizeTarget,
 } from "@/lib/filters/schema"
-import { ORIENTATION_LABELS, formatPostedAt } from "@/lib/gallery/format"
+import { formatPostedAt } from "@/lib/gallery/format"
 
 const numberFormatter = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 })
 const n = (value: number) => numberFormatter.format(value)
@@ -34,8 +34,6 @@ export function describeGroup(group: FilterGroup, filters: GalleryFilters, looku
       const tolerance = filters.tol > 0 ? ` ±${filters.tol}` : ""
       return `KT: ${list(filters.kt.map(formatSizeTarget))}${tolerance}`
     }
-    case "o":
-      return filters.o ? (ORIENTATION_LABELS[filters.o] ?? filters.o) : ""
     case "date": {
       if (filters.d) return DATE_PRESET_LABELS[filters.d]
       const from = filters.from ? formatPostedAt(filters.from) : null
