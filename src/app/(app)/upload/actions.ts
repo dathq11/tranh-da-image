@@ -20,6 +20,8 @@ import {
 type ReserveResult = { ok: true; items: Reservation[] } | { ok: false; error: string }
 
 const UPLOADERS = ["admin", "staff"] as const
+/** Seconds browsers and the Storage CDN may keep an image: its path never gets new content. */
+const IMMUTABLE_CACHE_SECONDS = "31536000"
 
 /**
  * Step 1: reserve an id, a code and a signed upload URL per file. The browser then
@@ -139,7 +141,12 @@ export async function finalizeUpload(input: unknown): Promise<FinalizeResult> {
   }
   const uploads = await Promise.all(
     (["original", "medium", "thumb"] as const).map((kind) =>
-      storage.upload(paths[kind], processed[kind].buffer, { contentType: processed[kind].mime, upsert: true })
+      storage.upload(paths[kind], processed[kind].buffer, {
+        contentType: processed[kind].mime,
+        upsert: true,
+        // A path never changes content (one folder per image), so browsers may keep it.
+        cacheControl: IMMUTABLE_CACHE_SECONDS,
+      })
     )
   )
   const failed = uploads.find((result) => result.error)

@@ -7,6 +7,7 @@ import type { FilterOp } from "@/lib/filters/build-query"
 import type { SortValue } from "@/lib/filters/schema"
 import { fetchImagePage } from "@/lib/gallery/fetch-images"
 import type { Cursor } from "@/lib/gallery/pagination"
+import { galleryQueryKey } from "@/lib/gallery/query-keys"
 import { createClient } from "@/lib/supabase/client"
 
 const FIRST_PAGE: Cursor | null = null
@@ -20,7 +21,7 @@ export function useGalleryImages(sort: SortValue, filterOps: FilterOp[]) {
   const supabase = React.useMemo(() => createClient(), [])
 
   const query = useInfiniteQuery({
-    queryKey: ["gallery-images", { sort, filterOps }],
+    queryKey: galleryQueryKey(sort, filterOps),
     queryFn: ({ pageParam, signal }) =>
       fetchImagePage(supabase, { sort, filterOps, cursor: pageParam, signal }),
     initialPageParam: FIRST_PAGE,

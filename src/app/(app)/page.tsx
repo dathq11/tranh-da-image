@@ -1,3 +1,4 @@
+import { HydrationBoundary, QueryClient, dehydrate } from "@tanstack/react-query"
 import { ImagesIcon, PlusIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -13,18 +14,37 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
+import { buildFilterOps, todayInVietnam } from "@/lib/filters/build-query"
+import { loadGalleryState } from "@/lib/filters/schema"
+import { galleryQueryKey } from "@/lib/gallery/query-keys"
+import { fetchImagePage } from "@/lib/gallery/fetch-images"
+import type { Cursor } from "@/lib/gallery/pagination"
 import { createClient } from "@/lib/supabase/server"
 import type { GalleryLookups } from "@/types/gallery"
 
 export const metadata: Metadata = { title: "Thư viện ảnh" }
 
-export default async function LibraryPage() {
+type LibraryPageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+
+export default async function LibraryPage({ searchParams }: LibraryPageProps) {
   const supabase = await createClient()
+  // The first page of results is fetched here, next to the database, and handed to the client
+  // cache: images show with the HTML instead of after hydration + two browser round trips.
+  const { sort, ...filters } = loadGalleryState(await searchParams)
+  const filterOps = buildFilterOps(filters, { today: todayInVietnam(new Date()) })
+  const queryClient = new QueryClient()
+  const firstPage = queryClient.prefetchInfiniteQuery({
+    queryKey: galleryQueryKey(sort, filterOps),
+    queryFn: ({ pageParam }) => fetchImagePage(supabase, { sort, filterOps, cursor: pageParam }),
+    initialPageParam: null as Cursor | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
+  })
   const [countResult, colorsResult, stoneTypesResult, profilesResult] = await Promise.all([
     supabase.from("images").select("id", { count: "exact", head: true }).is("deleted_at", null),
     supabase.from("colors").select("slug, name_vi, hex").order("sort"),
     supabase.from("stone_types").select("slug, name_vi"),
     supabase.from("profiles").select("id, full_name"),
+    firstPage,
   ])
 
   if (countResult.error) throw new Error(`Failed to count images: ${countResult.error.code}`)
@@ -63,7 +83,9 @@ export default async function LibraryPage() {
           </EmptyContent>
         </Empty>
       ) : (
-        <Gallery total={total} lookups={lookups} />
+        <HydrationBoundary state={dehydrate(queryClient)}>
+          <Gallery total={total} lookups={lookups} />
+        </HydrationBoundary>
       )}
     </PageContainer>
   )

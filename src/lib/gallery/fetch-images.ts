@@ -9,6 +9,7 @@ import {
   orderFor,
   type Cursor,
 } from "@/lib/gallery/pagination"
+import { SignedUrlCache } from "@/lib/storage/signed-url-cache"
 import { IMAGE_BUCKET } from "@/lib/supabase/storage"
 import type { Database } from "@/types/database"
 import { GALLERY_COLUMNS, type GalleryImage } from "@/types/gallery"
@@ -16,6 +17,13 @@ import { GALLERY_COLUMNS, type GalleryImage } from "@/types/gallery"
 
 /** rule.md §5: thumbnails are signed for 1 hour. */
 export const THUMB_URL_TTL_SECONDS = 60 * 60
+
+/**
+ * Hand a signed thumbnail URL out again for 40 minutes (it stays valid ≥ 20 more), so repeat
+ * visits hit the browser cache. On the server it is shared by the instance's requests: every
+ * signed-in staff member may read every live thumbnail, and RLS still decides which rows return.
+ */
+const thumbUrlCache = new SignedUrlCache(40 * 60 * 1000)
 
 export type ImagePage = {
   items: GalleryImage[]
@@ -85,19 +93,28 @@ export async function signThumbnails(
   paths: string[]
 ): Promise<Map<string, string>> {
   const result = new Map<string, string>()
-  if (paths.length === 0) return result
+  const missing: string[] = []
+  for (const path of new Set(paths)) {
+    const cached = thumbUrlCache.get(path)
+    if (cached) result.set(path, cached)
+    else missing.push(path)
+  }
+  if (missing.length === 0) return result
 
   const { data, error } = await supabase.storage
     .from(IMAGE_BUCKET)
-    .createSignedUrls(paths, THUMB_URL_TTL_SECONDS)
+    .createSignedUrls(missing, THUMB_URL_TTL_SECONDS)
 
   // Missing thumbnails degrade to a placeholder instead of failing the whole page.
   if (error) {
     console.error("[gallery] failed to sign thumbnails", error.name)
     return result
   }
+  const fresh = new Map<string, string>()
   for (const entry of data) {
-    if (entry.path && entry.signedUrl && !entry.error) result.set(entry.path, entry.signedUrl)
+    if (entry.path && entry.signedUrl && !entry.error) fresh.set(entry.path, entry.signedUrl)
   }
+  thumbUrlCache.setMany(fresh)
+  for (const [path, url] of fresh) result.set(path, url)
   return result
 }
